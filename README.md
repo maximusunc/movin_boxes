@@ -17,6 +17,7 @@ decisions behind it are in [`docs/PLAN.md`](docs/PLAN.md).
 | `engine/src/runner/harness.py` | Runs player code: instrumented grid, line budget, guard rails, JSON results |
 | `game/` | The game UI (Vite): CodeMirror editor, canvas floor, playback, results |
 | `puzzles/` | Puzzle data files plus reference, slow and wrong solutions; see [`puzzles/README.md`](puzzles/README.md) |
+| `desktop/` | Electron shell for the Steam build: `app://` protocol, security lockdown, steamworks.js; see [`desktop/README.md`](desktop/README.md) |
 | `legacy/` | The original Aisle Runner web app with 117 problems, kept working while its problems become puzzles |
 | `docs/` | Plan and design notes |
 
@@ -28,7 +29,10 @@ Use npm 11 (npm 10 fails to resolve this dependency tree):
 npx npm@11 install
 npx playwright install chromium   # once, for the end-to-end tests
 npm run dev                       # the game at http://localhost:5173
+node node_modules/electron/install.js   # once, for the desktop app
+npm run desktop                   # the game in the Electron shell
 npm test                          # engine tests, then a build and end-to-end tests
+npm run test:desktop              # the Electron shell's tests
 npm run typecheck
 npm run build                     # game/dist, fully offline (Pyodide is bundled)
 ```

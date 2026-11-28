@@ -1,0 +1,21 @@
+{
+  "name": "@movin/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Electron shell for the Steam build: serves the game over app://, locks down the renderer, hosts Steam",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "npm --prefix ../game run build && tsc -p . && electron .",
+    "typecheck": "tsc -p . --noEmit && tsc -p test --noEmit",
+    "test": "tsc -p . && npm --prefix ../game run build && vitest run"
+  },
+  "devDependencies": {
+    "electron": "45.3.2"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
+  },
+  "productName": "Movin Boxes"
+}
