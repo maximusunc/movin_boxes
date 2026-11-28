@@ -8,6 +8,7 @@ import { defineConfig, type Plugin } from "vite";
 // fully offline (as the Steam build must).
 const PYODIDE_DIR = dirname(createRequire(import.meta.url).resolve("pyodide"));
 const PYODIDE_FILES: Record<string, string> = {
+  "pyodide.mjs": "text/javascript",  // the loader; the game bundles its own copy, but tools and tests can import this one
   "pyodide.asm.mjs": "text/javascript",
   "pyodide.asm.wasm": "application/wasm",
   "python_stdlib.zip": "application/zip",

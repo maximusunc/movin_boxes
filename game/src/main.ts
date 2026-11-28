@@ -94,6 +94,23 @@ async function go(submit: boolean): Promise<void> {
   if (!pyReady) return;
   running = true; runKind = submit ? "submit" : "run";
   syncButtons();
+
+/* ---------- desktop shell (Electron) ---------- */
+interface DesktopSteamStatus { connected: boolean; playerName?: string; reason?: string }
+interface DesktopBridge { steamStatus(): Promise<DesktopSteamStatus | null>; openSteamOverlay(): Promise<boolean> }
+const desktop = (window as unknown as { movinDesktop?: DesktopBridge }).movinDesktop;
+if (desktop) {
+  void desktop.steamStatus().then(s => {
+    if (!s) return;
+    const box = $("steam");
+    box.hidden = false;
+    box.classList.toggle("on", s.connected);
+    $("steamText").textContent = s.connected ? "Steam: " + (s.playerName ?? "connected") : "Steam: not running";
+    box.title = s.connected ? "" : s.reason ?? "";
+    $("bOverlay").hidden = !s.connected;
+    $("bOverlay").onclick = () => void desktop.openSteamOverlay();
+  });
+}
   editor.markError(null);
   playback.load(null, false);
   $("phase").textContent = submit ? "Running every test…" : "Running…";

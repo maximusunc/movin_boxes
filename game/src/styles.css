@@ -31,6 +31,8 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 0.3em; }
 .pattern { font-size: 0.8em; font-weight: 600; color: var(--accent-ink); background: var(--ok); padding: 1px 8px; border-radius: 999px; }
 .py-status { font-size: 0.85em; color: var(--muted); }
 .py-status.failed { color: var(--bad); }
+.steam { display: flex; gap: 8px; align-items: center; font-size: 0.85em; color: var(--muted); }
+.steam.on #steamText { color: var(--ok); }
 
 .layout { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(360px, 1.1fr); gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 16px; } }
