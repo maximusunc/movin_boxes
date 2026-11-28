@@ -74,7 +74,7 @@ describe("BFS vertical slice", () => {
     const r = await press("#bRun");
     expect(r.cls).toBe("result passed");
     await page.waitForFunction(() => +document.getElementById("sReads")!.textContent! >= 3);
-    expect(await page.textContent("#phase")).toMatch(/Searching/);
+    expect(await page.textContent("#phase")).toMatch(/Replaying your reads/);
     expect(await page.locator(".cm-running-line").count()).toBe(1);
     await page.selectOption("#speed", "400");
     await finished();

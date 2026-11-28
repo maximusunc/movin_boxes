@@ -6,6 +6,7 @@
   --floor-bg: #ece6d8; --floor-grid: #d6cdb8; --floor-shelf: #8a6a45; --floor-shelf-edge: #5e4529;
   --floor-read: #2f80ed; --floor-reading: #f2c94c; --floor-robot: #d9822b; --floor-robot-ink: #1b1b1b;
   --floor-goal: #1f7a46; --floor-trail: #d9822bcc; --floor-crash: #d92d20;
+  --floor-wet: #0f8f87; --floor-charger: #f2c94c; --floor-node: #b9c3cf;
   --gold: #c99a06; --silver: #8a939c; --bronze: #a0622d;
 }
 @media (prefers-color-scheme: dark) {
@@ -16,9 +17,11 @@
     --floor-bg: #24272b; --floor-grid: #33373d; --floor-shelf: #7a5c3b; --floor-shelf-edge: #a07b52;
     --floor-read: #4c9aff; --floor-reading: #f2c94c; --floor-robot: #f0a04b; --floor-robot-ink: #15171a;
     --floor-goal: #4cc38a; --floor-trail: #f0a04bcc; --floor-crash: #ff6b5e;
+    --floor-wet: #3cc9bd; --floor-charger: #f2c94c; --floor-node: #8b96a3;
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }  /* class display rules must not override the hidden attribute */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 button, select { font: inherit; color: inherit; }
 code, kbd, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
@@ -34,8 +37,20 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 0.3em; }
 .steam { display: flex; gap: 8px; align-items: center; font-size: 0.85em; color: var(--muted); }
 .steam.on #steamText { color: var(--ok); }
 
+.puzzles { display: flex; gap: 6px; padding: 10px 20px 0; max-width: 1400px; margin: 0 auto; overflow-x: auto; }
+.puzzles button { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 14px; font-weight: 600; white-space: nowrap; }
+.puzzles button small { font-weight: 500; color: var(--muted); font-size: 0.78em; }
+.puzzles button[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.puzzles .medal { font-size: 0.78em; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
 .layout { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(360px, 1.1fr); gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; }
-@media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 16px; } }
+@media (max-width: 900px) { .puzzles { display: flex; gap: 6px; padding: 10px 20px 0; max-width: 1400px; margin: 0 auto; overflow-x: auto; }
+.puzzles button { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 14px; font-weight: 600; white-space: nowrap; }
+.puzzles button small { font-weight: 500; color: var(--muted); font-size: 0.78em; }
+.puzzles button[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.puzzles .medal { font-size: 0.78em; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.layout { grid-template-columns: 1fr; padding: 16px; } }
 .left, .right { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 
 .brief { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; }
@@ -74,6 +89,10 @@ canvas { display: block; border-radius: 4px; }
 .sw.read { background: var(--floor-read); opacity: 0.55; }
 .sw.reading { border: 2px solid var(--floor-reading); }
 .sw.shelf { background: var(--floor-shelf); }
+.sw.wet { border-top: 2px solid var(--floor-wet); border-bottom: 2px solid var(--floor-wet); border-radius: 0; height: 8px; }
+.sw.charger { background: var(--floor-charger); }
+.sw.node { background: var(--floor-node); border-radius: 50%; }
+.sw.loaded { border: 2px solid var(--floor-robot); }
 
 .result { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--muted); border-radius: 10px; padding: 12px 16px; }
 .result.solved, .result.passed { border-left-color: var(--ok); }
@@ -98,3 +117,27 @@ canvas { display: block; border-radius: 4px; }
 .stdout { background: var(--code-bg); border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; max-height: 160px; overflow: auto; white-space: pre-wrap; }
 
 .brief p { margin: 10px 0; }
+
+/* ---------- interview mode ---------- */
+.iv-bar { display: flex; gap: 14px; align-items: center; padding: 8px 20px; background: color-mix(in srgb, var(--accent) 16%, var(--panel)); border-bottom: 1px solid var(--line); }
+.iv-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.05em; }
+.iv-clock.low { color: var(--bad); }
+.iv-hint { color: var(--muted); font-size: 0.85em; flex: 1; }
+.explain { background: var(--panel); border: 2px solid var(--accent); border-radius: 10px; padding: 12px 16px; }
+.explain h2 { margin: 0 0 4px; font-size: 1.05em; }
+.explain p { margin: 0 0 8px; color: var(--muted); font-size: 0.9em; }
+.explain textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
+.explain-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.85em; color: var(--muted); }
+.editor .cm-editor.locked { opacity: 0.55; }
+.iv-report { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.iv-report .signal { font-size: 1.2em; font-weight: 800; }
+.iv-report .signal.good { color: var(--ok); } .iv-report .signal.mid { color: var(--warn); } .iv-report .signal.low { color: var(--bad); }
+.iv-report ul { margin: 6px 0; padding-left: 18px; }
+.iv-report blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--muted); white-space: pre-wrap; }
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); max-width: 460px; padding: 18px 20px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog h2 { margin: 0 0 6px; font-size: 1.15em; }
+dialog p { color: var(--muted); font-size: 0.92em; }
+dialog fieldset { border: 1px solid var(--line); border-radius: 8px; display: flex; gap: 14px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.puzzles button:disabled { opacity: 0.45; }

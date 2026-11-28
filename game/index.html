@@ -14,9 +14,24 @@
     <div id="pyStatus" class="py-status" role="status">Loading Python…</div>
   </header>
 
+  <nav id="puzzles" class="puzzles" aria-label="Puzzles"></nav>
+
+  <div id="ivBar" class="iv-bar" hidden>
+    <b>Interview mode</b>
+    <span id="ivClock" class="iv-clock" role="timer" aria-live="off"></span>
+    <span id="ivHint" class="iv-hint"></span>
+    <button id="bLeaveIv" class="ghost" type="button">Leave interview</button>
+  </div>
+
   <main class="layout">
     <section class="left" aria-label="Job and code">
       <article id="brief" class="brief"></article>
+      <section id="explain" class="explain" hidden aria-labelledby="explainTitle">
+        <h2 id="explainTitle">Before you code: explain your approach</h2>
+        <p>As in a real interview, say how you'll solve it and why it's efficient. The editor unlocks once you've written it.</p>
+        <textarea id="explainText" rows="5" aria-describedby="explainCount"></textarea>
+        <div class="explain-foot"><span id="explainCount"></span><button id="bExplain" class="primary" type="button" disabled>Start coding</button></div>
+      </section>
       <div class="editor-head">
         <span class="fname">solve.py</span>
         <button id="bReset" class="ghost" type="button">Reset code</button>
@@ -25,7 +40,8 @@
       <div class="actions">
         <button id="bRun" type="button" disabled>Run</button>
         <button id="bSubmit" class="primary" type="button" disabled>Submit</button>
-        <span class="hint">Run tries the example floor. Submit runs every test and scores you. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs.</span>
+        <button id="bInterview" type="button">Interview mode…</button>
+        <span class="hint">Run tries the example. Submit runs every test and scores you. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs.</span>
       </div>
     </section>
 
@@ -34,7 +50,7 @@
         <span id="testName" class="test-name"></span>
         <span id="phase" class="phase">Ready</span>
       </div>
-      <div id="floorWrap" class="floor-wrap"><canvas id="floor" role="img" aria-label="Warehouse floor"></canvas></div>
+      <div id="floorWrap" class="floor-wrap"><canvas id="floor" role="img" aria-label="Simulation"></canvas></div>
       <div class="transport">
         <button id="bPlay" type="button" aria-label="Play" disabled>▶</button>
         <button id="bBack" type="button" aria-label="Step back" disabled>⏮</button>
@@ -52,12 +68,13 @@
       <div class="live-stats" aria-live="off">
         <span>Reads <b id="sReads">0</b></span>
         <span>Line <b id="sLine">–</b></span>
-        <span class="legend"><i class="sw read"></i>Read <i class="sw reading"></i>Reading now <i class="sw shelf"></i>Shelf</span>
+        <span id="legend" class="legend"></span>
       </div>
 
       <section id="result" class="result" aria-live="polite" hidden>
         <h2 id="rTitle"></h2>
         <p id="rText"></p>
+        <div id="ivReport" class="iv-report" hidden></div>
         <div id="reveal" class="reveal" hidden></div>
         <table id="score" class="score" hidden></table>
         <ul id="tests" class="tests"></ul>
@@ -65,6 +82,19 @@
       </section>
     </section>
   </main>
+  <dialog id="ivDialog" aria-labelledby="ivDialogTitle">
+    <form method="dialog">
+      <h2 id="ivDialogTitle">Start a mock interview</h2>
+      <p>You'll explain your approach first, then code against the clock. Run tells you only whether the example passes; the animation and score stay hidden until you submit. When time runs out, your code is submitted as it is.</p>
+      <fieldset>
+        <legend>Time limit</legend>
+        <label><input type="radio" name="ivMinutes" value="15"> 15 minutes</label>
+        <label><input type="radio" name="ivMinutes" value="30" checked> 30 minutes</label>
+        <label><input type="radio" name="ivMinutes" value="45"> 45 minutes</label>
+      </fieldset>
+      <div class="dialog-actions"><button value="cancel" type="submit">Cancel</button><button id="bStartIv" value="start" class="primary" type="submit">Start interview</button></div>
+    </form>
+  </dialog>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>
