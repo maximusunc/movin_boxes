@@ -91,7 +91,9 @@ describe("BFS vertical slice", () => {
 
   it("scores a submission and names the pattern", async () => {
     const r = await press("#bSubmit");
-    expect(r).toMatchObject({ title: "Solved", text: "All 10 tests passed.", cls: "result solved" });
+    expect(r).toMatchObject({ title: "Solved", cls: "result solved" });
+    // Solving the first chapter's second bay also opens chapter 2.
+    expect(r.text).toBe("All 10 tests passed. Chapter 2, Aisles, is now open: see the map.");
     expect(await page.textContent("#score caption")).toBe("Overall: gold");
     expect(await page.textContent("#reveal strong")).toBe("You just used BFS.");
     expect(await page.textContent("#puzzlePattern")).toBe("BFS");
