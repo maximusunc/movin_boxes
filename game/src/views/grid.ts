@@ -2,13 +2,22 @@
 // (wet floor with costs), and charger distances (the returned numbers on every cell).
 // Drawn in the Floor Tape order: floor, labels, shelves, costly floor, reads, chargers,
 // reading now, the answer, goal, route, crash, robot.
-import type { Cell, Frame, GridInput, Test, Verdict } from "@movin/engine";
+import type { AnswerInput, Cell, Frame, GridInput, Test, Verdict } from "@movin/engine";
 import { readColors, swatch, type Colors, type View } from "./base.ts";
 
 const LABEL = 22;  // room for aisle letters and row numbers
+
+/** A plain floor: an "answer" puzzle's grid (0 open, 1 shelf), with no robot or goal. */
+interface PlainFloor { kind: "floor"; grid: number[][]; arg: number }
+type Floor = GridInput | PlainFloor;
+function floorOf(test: Test): Floor {
+  if (test.input.kind !== "answer") return test.input as GridInput;
+  const t = test.input as AnswerInput, arg = t.args.findIndex(a => "grid" in a);
+  return { kind: "floor", grid: (t.args[arg] as { grid: number[][] }).grid, arg };
+}
 const HAZARD_MIN = 24;
 
-function cellSize(t: GridInput, width: number): number {
+function cellSize(t: Floor, width: number): number {
   const rows = t.grid.length, cols = t.grid[0]!.length;
   const w = width - LABEL, h = Math.max(240, innerHeight * 0.42) - LABEL;
   return Math.max(14, Math.min(48, Math.floor(w / cols), Math.floor(h / rows)));
@@ -56,23 +65,24 @@ export function drawRobot(ctx: CanvasRenderingContext2D, k: Colors, x: number, y
 
 export const GridView: View = {
   legend(test) {
-    const t = test.input as GridInput;
+    const t = floorOf(test);
     const items = [swatch("read", "Read"), swatch("reading", "Reading now"), swatch("shelf", "Shelf")];
     if (t.kind === "weighted_route") items.push(swatch("wet", "Wet floor (cost 5)"));
     if (t.kind === "grid_distances") items.push(swatch("charger", "Charger"));
-    else items.push(swatch("route", "Route"));
+    else if (t.kind !== "floor") items.push(swatch("route", "Route"));
     return items.join("");
   },
   size(test, width) {
-    const t = test.input as GridInput, s = cellSize(t, width);
+    const t = floorOf(test), s = cellSize(t, width);
     return [LABEL + t.grid[0]!.length * s, LABEL + t.grid.length * s];
   },
   draw(ctx, test, f: Frame | null, verdict: Verdict | undefined, w) {
-    const t = test.input as GridInput, k = readColors(ctx.canvas);
+    const t = floorOf(test), k = readColors(ctx.canvas), arg = t.kind === "floor" ? t.arg : 0;
+    const hasRobot = t.kind === "grid_route" || t.kind === "weighted_route";
     const rows = t.grid.length, cols = t.grid[0]!.length, s = (w - LABEL) / cols, O = LABEL;
     const weighted = t.kind === "weighted_route";
     const shelf = (v: number) => (weighted ? v < 0 : v === 1);
-    const reads = f?.reads[0];
+    const reads = f?.reads[arg];
     const cx = (c: number) => O + c * s + s / 2, cy = (r: number) => O + r * s + s / 2;
 
     // Aisle letters over the columns, row numbers beside the rows.
@@ -110,7 +120,7 @@ export const GridView: View = {
 
     if (t.kind === "grid_distances") for (const [r, c] of t.chargers) drawBolt(ctx, k, cx(c), cy(r), s);
 
-    if (f?.reading && f.reading.arg === 0) {
+    if (f?.reading && f.reading.arg === arg) {
       const { i: r, j: c } = f.reading;
       ctx.strokeStyle = k.reading; ctx.lineWidth = 3.5;
       ctx.strokeRect(O + c * s + 3, O + r * s + 3, s - 6, s - 6);
@@ -130,7 +140,7 @@ export const GridView: View = {
       ctx.strokeRect(O + c * s + 2, O + r * s + 2, s - 4, s - 4);
     }
 
-    if (t.kind !== "grid_distances") {
+    if (hasRobot) {
       ctx.strokeStyle = k.goal; ctx.lineWidth = Math.max(2, s * 0.07);
       ctx.beginPath(); ctx.arc(cx(t.goal[1]), cy(t.goal[0]), s * 0.3, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = k.goal; ctx.beginPath(); ctx.arc(cx(t.goal[1]), cy(t.goal[0]), s * 0.1, 0, Math.PI * 2); ctx.fill();
@@ -148,7 +158,7 @@ export const GridView: View = {
       ctx.strokeStyle = k.crash; ctx.lineWidth = Math.max(3, s * 0.12); ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(X - d, Y - d); ctx.lineTo(X + d, Y + d); ctx.moveTo(X + d, Y - d); ctx.lineTo(X - d, Y + d); ctx.stroke();
     }
-    if (t.kind !== "grid_distances") {
+    if (hasRobot) {
       const [rr, rc] = f?.robot ?? t.start;
       drawRobot(ctx, k, cx(rc), cy(rr), s);
     }

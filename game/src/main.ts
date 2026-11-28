@@ -21,7 +21,7 @@ import { renderMarkdown } from "./markdown.ts";
 import { Playback } from "./playback.ts";
 import { webIsolate } from "./runner/web-isolate.ts";
 import { store } from "./storage.ts";
-import { Stage, VIEWS } from "./views/index.ts";
+import { Stage, viewFor } from "./views/index.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const PLAY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
@@ -81,7 +81,7 @@ $("bReset").onclick = () => {
 const stage = new Stage($<HTMLCanvasElement>("floor"), $("floorWrap"));
 let shownTest: Test = puzzle.tests.find(t => t.visible)!;
 let shownVerdict: Verdict | undefined;
-const view = () => VIEWS[puzzle.kind];
+const view = () => viewFor(puzzle);
 const scrub = $<HTMLInputElement>("scrub");
 const playback = new Playback((f, tick, playing) => {
   stage.show(view(), shownTest, f, shownVerdict);
