@@ -270,3 +270,35 @@ these hold:
    that grade it below gold.
 
 Then `legacy/` is deleted in one commit, and the history keeps it.
+
+## Milestone 2: puzzles 2–5 and interview mode
+
+Done:
+- **Puzzle kinds.** The engine went from "grid in, route out" to kinds: `grid_route`,
+  `weighted_route`, `grid_distances`, `job_order` and `cart`. Each is one module that parses
+  tests, builds arguments and judges answers. The harness tracks reads of lists (`deps`, `items`)
+  as well as grids, and the timeline and views are generic over tracked arguments.
+- **Four new puzzles**, each with reference, plain, slow and wrong solutions, data generated and
+  cross-checked in plain CPython, and thresholds set from measured totals:
+
+  | Puzzle | Reads: reference / plain / slow | What the wrong solutions do |
+  |---|---|---|
+  | Nearest charger (multi-source BFS) | 461 / 1,201 / 1,898 | BFS from the first charger only; Manhattan distance |
+  | Wet floors (Dijkstra) | 319 / 1,535 / 12,117 | Plain BFS (fewest moves); greedy cheapest-step walk |
+  | Job dependencies (topological sort) | 144 / 288 / 11,266 | Returns a partial order for a loop; number order |
+  | Packing a cart (0/1 knapsack) | 62 / 7,173 / 4,436 | Greedy by value per weight; reuses items. Brute force runs out of steps |
+
+- **Interview mode** (`engine/src/interview/session.ts` plus the game UI): time limit, explain
+  first (12+ words; the editor is locked until then), Run shows pass or fail only, Submit or
+  timeout gives a report: a hire signal from correctness, medal, whether the explanation named
+  the approach (the puzzle's `keywords`), and time. Sessions survive a reload. Past reports are
+  kept in local storage (`interviews`).
+
+Tests: 156 engine (including puzzle CI over all five puzzles), 28 browser end-to-end, 21 Electron.
+
+Notes:
+- The keyword check is deliberately simple (whole-word matches against a list). It rewards
+  naming the approach; it doesn't judge whether the explanation is right.
+- One planned "wrong" solution for Wet floors, stopping when the goal is first pushed rather
+  than popped, turned out to be correct here, because cost is paid for entering a cell. It was
+  replaced by a greedy walk.

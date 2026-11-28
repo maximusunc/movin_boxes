@@ -6,16 +6,28 @@ code reads and every move the robot makes, judges the result properly, and score
 how little work your code did. After a solve it tells you the pattern you just used
 ("You just used BFS").
 
-Status: milestone 1, a vertical slice with one BFS puzzle playable end to end. The plan and the
-decisions behind it are in [`docs/PLAN.md`](docs/PLAN.md).
+Status: five puzzles and interview mode, in the browser and in the Electron shell. The plan and
+the decisions behind it are in [`docs/PLAN.md`](docs/PLAN.md).
+
+| # | Puzzle | Pattern |
+|---|---|---|
+| 1 | First route | BFS |
+| 2 | Nearest charger | multi-source BFS |
+| 3 | Wet floors | Dijkstra's algorithm |
+| 4 | Job dependencies | topological sort |
+| 5 | Packing a cart | dynamic programming (0/1 knapsack) |
+
+**Interview mode** (any puzzle): pick 15, 30 or 45 minutes, explain your approach before the
+editor unlocks, code with Run showing only pass or fail, then submit for the full replay, the
+score and a hire signal. Running out of time submits what you have.
 
 ## Layout
 
 | Folder | What it is |
 |---|---|
-| `engine/` | UI-free TypeScript engine: puzzle loader, Python runner (Pyodide), judge, scorer, animation timeline. No DOM, so it runs in the game, in a worker, and headless in Node |
+| `engine/` | UI-free TypeScript engine: puzzle loader, puzzle kinds (arguments + judge), Python runner (Pyodide), scorer, animation timeline, interview sessions. No DOM, so it runs in the game, in a worker, and headless in Node |
 | `engine/src/runner/harness.py` | Runs player code: instrumented grid, line budget, guard rails, JSON results |
-| `game/` | The game UI (Vite): CodeMirror editor, canvas floor, playback, results |
+| `game/` | The game UI (Vite): CodeMirror editor, a canvas view per puzzle kind, playback, results, interview mode |
 | `puzzles/` | Puzzle data files plus reference, slow and wrong solutions; see [`puzzles/README.md`](puzzles/README.md) |
 | `desktop/` | Electron shell for the Steam build: `app://` protocol, security lockdown, steamworks.js; see [`desktop/README.md`](desktop/README.md) |
 | `legacy/` | The original Aisle Runner web app with 117 problems, kept working while its problems become puzzles |
