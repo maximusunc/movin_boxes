@@ -1,9 +1,11 @@
 import type { Cell, GridTest, Puzzle, RawPuzzle, RawTest } from "./types.ts";
 
 export class PuzzleError extends Error {
-  constructor(public readonly problems: string[]) {
+  readonly problems: string[];
+  constructor(problems: string[]) {
     super("Invalid puzzle:\n- " + problems.join("\n- "));
     this.name = "PuzzleError";
+    this.problems = problems;
   }
 }
 
