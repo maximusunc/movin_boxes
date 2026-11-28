@@ -64,7 +64,10 @@ function bayButton(p: Puzzle): HTMLButtonElement {
   const sub = !st.open ? "Locked" : best ? esc(p.pattern) + medal : "Unsolved";
   b.innerHTML = `<span class="mb-tab__bay">${bayCode(p)}</span><span class="mb-tab__name">${esc(p.title)}</span><span class="mb-tab__sub">${sub}</span>`;
   b.disabled = !st.open || (!!iv && p !== puzzle);
-  b.onclick = () => { if (p !== puzzle && !iv && statusOf(p).open) { switchPuzzle(p); mapDialog.close(); } };
+  b.onclick = () => {
+    if (!iv && statusOf(p).open && p !== puzzle) switchPuzzle(p);
+    mapDialog.close();  // choosing the bay you're already on just closes the map
+  };
   return b;
 }
 
