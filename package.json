@@ -1,15 +1,16 @@
 {
-  "name": "aisle-runner",
+  "name": "movin-boxes",
   "private": true,
-  "description": "Interview practice you can watch",
+  "description": "Programming puzzle game: real Python, warehouse robots, interview patterns",
   "scripts": {
-    "start": "python3 -m http.server 8000",
-    "test": "node tests/run.cjs",
     "dev": "npm -w game run dev",
     "build": "npm -w game run build",
-    "test:engine": "npm -w engine test",
     "typecheck": "npm -w engine run typecheck && npm -w game run typecheck",
-    "test:e2e": "npm -w game run test:e2e"
+    "test": "npm run test:engine && npm run test:e2e",
+    "test:engine": "npm -w engine test",
+    "test:e2e": "npm -w game run test:e2e",
+    "legacy:start": "cd legacy && python3 -m http.server 8000",
+    "legacy:test": "node legacy/tests/run.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
