@@ -13,7 +13,8 @@
     "test:desktop": "npm -w desktop test",
     "legacy:start": "cd legacy && python3 -m http.server 8000",
     "legacy:test": "node legacy/tests/run.cjs",
-    "design:css": "node design/build-css.mjs"
+    "design:css": "node design/build-css.mjs",
+    "measure": "node engine/scripts/measure.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
