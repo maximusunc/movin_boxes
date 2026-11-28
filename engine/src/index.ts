@@ -13,3 +13,7 @@ export { createRuntime, PYODIDE_OPTIONS } from "./runner/runtime.ts";
 export type { PyodideLike, Runtime } from "./runner/runtime.ts";
 export { Supervisor } from "./runner/supervisor.ts";
 export type { Isolate, SupervisorOptions } from "./runner/supervisor.ts";
+
+export { JUDGES } from "./judge/index.ts";
+export { judgeShortestPath, pyRepr, shortestMoves } from "./judge/shortest-path.ts";
+export type * from "./judge/types.ts";
