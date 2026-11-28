@@ -233,3 +233,40 @@ Not done yet, first in line for milestone 2:
   on `id()` (sets of custom objects) isn't reproducible across sessions. Class attributes on
   stdlib classes can be monkeypatched within one session. `str.format` can read attributes for
   display. None of these affect grid reads or the judge.
+
+## Milestone 1.5: Electron shell
+
+Added at review, before more puzzle content, to retire the desktop risks early. Details are in
+[`desktop/README.md`](../desktop/README.md).
+
+| Requirement | Status |
+|---|---|
+| Custom protocol with isolation headers; SharedArrayBuffer and the interrupt work in Electron | Done and tested. `app://game/`, `crossOriginIsolated === true`, and Stop interrupts a regex blow-up in under 0.7 s without replacing the worker |
+| contextIsolation, no nodeIntegration (including workers), sandbox, strict CSP | Done and tested. A probe runs Pyodide with no guard rails under the game's origin and CSP, and can't reach Node, Electron, the page, host files, host environment or the network |
+| Pyodide bundled offline; cold-start time | Done. No request leaves `app://`. Median of 3 launches here: window 0.3 s, Python ready 2.6 s, first run judged 2.8 s (was 3.1 s / 3.2 s before deferring the spare worker) |
+| steamworks.js with app ID 480; overlay | Wired up, and tested to degrade cleanly without Steam. **The overlay itself is unverified**: it needs a machine running the Steam client (manual steps in `desktop/README.md`) |
+
+Container-only caveat: the tests here run Electron as root with `--no-sandbox`, because
+Chromium won't start its OS sandbox as root. On a normal user account the OS sandbox stays on,
+and `app.enableSandbox()` applies.
+
+## Removing `legacy/`: the gate
+
+`legacy/` can go once the new game covers what it does. Today it covers 1 of 117 problems and
+none of the extra features, so this isn't proposed yet. Removal will be proposed when all of
+these hold:
+
+1. **Problems.** Every legacy problem is a puzzle file with its reference, slow and wrong
+   solutions passing puzzle CI. Each legacy `tests/solutions/<id>.py` and `<id>.slow.py` is
+   ported or deliberately retired, with the reason recorded.
+2. **Views.** The new renderer handles every input kind the legacy views do: grid, belt,
+   array, intervals, graph, tree, linked list and speed.
+3. **Judges.** Every legacy `check()` has an engine judge with unit tests, including design
+   problems (classes driven by a list of operations).
+4. **Modes.** Tiers and unlocks, the timed mock interview with a hire signal (interview mode in
+   the new spec), and the topic filter.
+5. **Tools.** The floor/input editor for custom levels, or a decision to drop it.
+6. **Brute-force detection.** Every problem where legacy flags a slow solution has thresholds
+   that grade it below gold.
+
+Then `legacy/` is deleted in one commit, and the history keeps it.
