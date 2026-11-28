@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CSP, isAllowedUrl, resolveRequest, SECURITY_HEADERS } from "../src/files.ts";
+import { readFileSync } from "node:fs";
+import { CSP, isAllowedUrl, resolveRequest, SECURITY_HEADERS, WINDOW_BG } from "../src/files.ts";
 
 const ROOTS = [["/__probe/", "/srv/probe"], ["/", "/srv/game"]] as const;
 
@@ -41,5 +42,13 @@ describe("headers", () => {
     expect(isAllowedUrl("file:///etc/passwd", false)).toBe(false);
     expect(isAllowedUrl("devtools://devtools/x", false)).toBe(false);
     expect(isAllowedUrl("devtools://devtools/x", true)).toBe(true);
+  });
+});
+
+describe("window background", () => {
+  it("matches the design system's bg token in both themes", () => {
+    const tokens = JSON.parse(readFileSync(new URL("../../design/tokens.json", import.meta.url), "utf8"));
+    const bg = tokens.color.tokens.find((t: { name: string }) => t.name === "bg").value;
+    expect(WINDOW_BG).toEqual({ night: bg.night, day: bg.day });
   });
 });

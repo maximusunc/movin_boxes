@@ -7,11 +7,11 @@
 // - Any request that isn't app://game/ is cancelled, so the game works offline and can't
 //   reach the network or the file system even if player code gets at Pyodide's JS bridge.
 // - Navigation, new windows, <webview> and permission requests are all refused.
-import { app, BrowserWindow, ipcMain, protocol, session, type WebContents } from "electron";
+import { app, BrowserWindow, ipcMain, nativeTheme, protocol, session, type WebContents } from "electron";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { HOST, isAllowedUrl, ORIGIN, resolveRequest, SCHEME, SECURITY_HEADERS } from "./files.ts";
+import { HOST, isAllowedUrl, ORIGIN, resolveRequest, SCHEME, SECURITY_HEADERS, WINDOW_BG } from "./files.ts";
 import { initSteam, openOverlay, steamStatus } from "./steam.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -81,7 +81,10 @@ function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1360, height: 900, minWidth: 900, minHeight: 600,
     title: "Movin Boxes",
-    backgroundColor: "#15171a",
+    // The theme's page background, so there's no flash before the game paints. Follows the
+    // system setting like the game does: Night shift when dark, Day shift when light.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? WINDOW_BG.night : WINDOW_BG.day,
+    icon: join(here, "../assets/icon.png"),
     show: false,
     webPreferences: {
       preload: join(here, "preload.cjs"),

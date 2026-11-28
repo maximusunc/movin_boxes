@@ -52,6 +52,9 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8"
 };
 
+/** The Floor Tape `bg` token per theme (design/tokens.json; a test keeps them in step). */
+export const WINDOW_BG = { night: "#15181a", day: "#e3e5e1" } as const;
+
 export type Resolved =
   | { ok: true; file: string; contentType: string }
   | { ok: false; status: 403 | 404 };

@@ -78,6 +78,15 @@ describe("the game in Electron", () => {
     expect(await l.page.evaluate(() => window.open("https://example.com/"))).toBeNull();
   });
 
+  it("paints the theme's background before the game loads, and has the robot icon", async () => {
+    const { bg, dark } = await l.app.evaluate(({ BrowserWindow, nativeTheme }) =>
+      ({ bg: BrowserWindow.getAllWindows()[0]!.getBackgroundColor().toLowerCase(), dark: nativeTheme.shouldUseDarkColors }));
+    expect(bg).toBe(dark ? "#15181a" : "#e3e5e1");
+    const pageBg = await l.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(pageBg).toBe(dark ? "rgb(21, 24, 26)" : "rgb(227, 229, 225)");
+    await l.page.screenshot({ path: join(import.meta.dirname, "../../.desktop-shot.png") }).catch(() => {});
+  });
+
   it("made no network requests: everything loaded from app://", async () => {
     expect(await l.app.evaluate(() => (globalThis as any).__movinBlocked)).toEqual([]);
   });
