@@ -28,6 +28,7 @@ score and a hire signal. Running out of time submits what you have.
 | `engine/` | UI-free TypeScript engine: puzzle loader, puzzle kinds (arguments + judge), Python runner (Pyodide), scorer, animation timeline, interview sessions. No DOM, so it runs in the game, in a worker, and headless in Node |
 | `engine/src/runner/harness.py` | Runs player code: instrumented grid, line budget, guard rails, JSON results |
 | `game/` | The game UI (Vite): CodeMirror editor, a canvas view per puzzle kind, playback, results, interview mode |
+| `design/` | The Floor Tape design tokens and the script that turns them into the game's CSS; see [`design/README.md`](design/README.md) |
 | `puzzles/` | Puzzle data files plus reference, slow and wrong solutions; see [`puzzles/README.md`](puzzles/README.md) |
 | `desktop/` | Electron shell for the Steam build: `app://` protocol, security lockdown, steamworks.js; see [`desktop/README.md`](desktop/README.md) |
 | `legacy/` | The original Aisle Runner web app with 117 problems, kept working while its problems become puzzles |

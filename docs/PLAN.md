@@ -302,3 +302,17 @@ Notes:
 - One planned "wrong" solution for Wet floors, stopping when the goal is first pushed rather
   than popped, turned out to be correct here, because cost is paid for entering a cell. It was
   replaced by a greedy walk.
+
+## Design system: Floor Tape
+
+Chosen after two review rounds: https://claude.ai/artifact/ANX3pJP1qjivznUeheyVBt (directions) and the
+system itself at https://claude.ai/artifact/SVpe1EDKmboYcor1jQ9yD1 (both private to the owner unless shared).
+
+- Direction: Floor Tape (warehouse floor markings) with Control Room's rule that color only
+  appears when it means something.
+- Picks: hazard-stripe shelves, an orange route, the robot with eyes (also the Steam icon), and
+  the theme following the system setting (Night shift dark, Day shift light).
+- Safeguards that came with the picks: the route and crash red differ by about 2:1 in lightness,
+  so a crash always draws its X; below 24px cells, shelves use denser stripes.
+- Applied to the game and the desktop shell: tokens generated into `game/src/theme.css`,
+  bundled fonts, the design system's components, and all three views redrawn to its floor rules.
