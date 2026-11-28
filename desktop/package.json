@@ -9,10 +9,12 @@
     "build": "tsc -p .",
     "start": "npm --prefix ../game run build && tsc -p . && electron .",
     "typecheck": "tsc -p . --noEmit && tsc -p test --noEmit",
-    "test": "tsc -p . && npm --prefix ../game run build && vitest run"
+    "test": "tsc -p . && npm --prefix ../game run build && vitest run",
+    "package": "node scripts/package.mjs"
   },
   "devDependencies": {
-    "electron": "45.3.2"
+    "electron": "45.3.2",
+    "electron-builder": "26.18.1"
   },
   "dependencies": {
     "steamworks.js": "0.4.0"

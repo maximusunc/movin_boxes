@@ -17,7 +17,9 @@ import { initSteam, openOverlay, steamStatus } from "./steam.ts";
 const here = dirname(fileURLToPath(import.meta.url));
 const DEV = !app.isPackaged;
 const GAME_DIR = DEV ? join(here, "../../game/dist") : join(process.resourcesPath, "game");
-const STEAM_APP_ID = Number(process.env.MOVIN_STEAM_APP_ID ?? 480);  // 480 = Valve's Spacewar test app
+// Steam: development builds use Valve's Spacewar test app (480). Packaged builds (playtests) start
+// Steam only when MOVIN_STEAM_APP_ID is set, so testers who run Steam aren't shown "playing Spacewar".
+const STEAM_APP_ID = process.env.MOVIN_STEAM_APP_ID ? Number(process.env.MOVIN_STEAM_APP_ID) : DEV ? 480 : null;
 
 // Test hook, development builds only: serve an extra folder at app://game/__probe/ so the
 // security tests can run their own pages under the same origin, headers and CSP as the game.
@@ -38,7 +40,7 @@ protocol.registerSchemesAsPrivileged([
 // enableSandbox() would force it back on for child processes and they would crash. Each window
 // still sets sandbox: true, so renderers keep Electron's sandboxed preload and no Node.
 if (!app.commandLine.hasSwitch("no-sandbox")) app.enableSandbox();
-initSteam(STEAM_APP_ID);  // before "ready": enabling the overlay adds Chromium switches
+if (STEAM_APP_ID) initSteam(STEAM_APP_ID);  // before "ready": enabling the overlay adds Chromium switches
 
 function serveGame(): void {
   protocol.handle(SCHEME, async request => {
@@ -110,7 +112,8 @@ app.on("web-contents-created", (_e, contents) => lockDownContents(contents));
 app.whenReady().then(() => {
   serveGame();
   lockDownSession();
-  ipcMain.handle("steam:status", e => (fromGame(e) ? steamStatus() : null));
+  // No Steam status at all when Steam is off for this build, so the game hides the indicator.
+  ipcMain.handle("steam:status", e => (fromGame(e) && STEAM_APP_ID ? steamStatus() : null));
   ipcMain.handle("steam:overlay", e => (fromGame(e) ? openOverlay() : false));
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

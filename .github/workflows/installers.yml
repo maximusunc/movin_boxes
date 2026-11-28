@@ -1,0 +1,45 @@
+# Builds playtest installers for Windows, macOS and Linux.
+# Run it from GitHub: Actions → "Playtest installers" → Run workflow. When it finishes, download
+# the installers from the run's Artifacts section.
+name: Playtest installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          npx -y npm@11 ci
+          node node_modules/electron/install.js
+      - name: Engine tests
+        run: npm run test:engine
+      - name: Build installers
+        run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: movin-boxes-${{ matrix.name }}
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/*.exe
+            desktop/release/*.dmg
+          if-no-files-found: error
