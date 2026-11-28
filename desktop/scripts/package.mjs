@@ -33,7 +33,7 @@ cpSync(join(ROOT, "game", "dist"), join(STAGE, "game"), { recursive: true });
 cpSync(dirname(require.resolve("steamworks.js/package.json")), join(STAGE, "node_modules", "steamworks.js"), { recursive: true });
 writeFileSync(join(STAGE, "package.json"), JSON.stringify({
   name: "movin-boxes", productName: "Movin Boxes", version: pkg.version, description: "A programming puzzle game.",
-  author: "Movin Boxes", main: "dist/main.js", type: "module", dependencies: { "steamworks.js": pkg.dependencies["steamworks.js"] }
+  author: "Movin Boxes", desktopName: "movin-boxes.desktop", main: "dist/main.js", type: "module", dependencies: { "steamworks.js": pkg.dependencies["steamworks.js"] }
 }, null, 2));
 
 const config = {
@@ -47,6 +47,7 @@ const config = {
   npmRebuild: false,                                // steamworks.js ships prebuilt N-API binaries
   icon: join(DESKTOP, "assets", "icon.png"),
   artifactName: "Movin-Boxes-${version}-${os}-${arch}.${ext}",
+  publish: [],                                      // playtest builds don't auto-update
   // Hardening: the packaged app can't be used as a plain Node runtime or have its code swapped.
   electronFuses: {
     runAsNode: false,
@@ -57,7 +58,7 @@ const config = {
     onlyLoadAppFromAsar: true,
     grantFileProtocolExtraPrivileges: false
   },
-  linux: { target: ["AppImage"], category: "Game" },
+  linux: { target: ["AppImage"], category: "Game", syncDesktopName: true },
   win: { target: ["nsis"] },
   nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true },
   mac: { target: ["dmg"], category: "public.app-category.puzzle-games", identity: null }
