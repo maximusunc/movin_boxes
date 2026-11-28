@@ -1,0 +1,11 @@
+{
+  "name": "@movin/engine",
+  "private": true,
+  "type": "module",
+  "description": "UI-free game engine: puzzle loader, Python runner, simulator, judge, scorer",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  }
+}

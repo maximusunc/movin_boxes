@@ -1,5 +1,11 @@
 # Aisle Runner
 
+> **In transition.** This repo is becoming a programming puzzle game for Steam; see
+> [`docs/PLAN.md`](docs/PLAN.md). The new code lives in `engine/` (UI-free TypeScript engine)
+> and `game/` (Vite UI). Everything below describes the original web app, which still works
+> unchanged. New workspace commands (use npm 11, since npm 10 fails to resolve this tree):
+> `npx npm@11 install`, `npm run test:engine`, `npm run typecheck`, `npm run dev`, `npm run build`.
+
 Interview practice you can watch: write Python in the browser and see your
 algorithm drive a warehouse robot (grid BFS/Dijkstra, belts, trees, and more).
 

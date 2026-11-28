@@ -1,0 +1,14 @@
+{
+  "name": "@movin/game",
+  "private": true,
+  "type": "module",
+  "description": "Game UI: editor, renderer, playback. Uses @movin/engine",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@movin/engine": "*"
+  }
+}
