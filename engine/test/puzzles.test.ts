@@ -1,6 +1,7 @@
 // Puzzle CI: every puzzle's solution files, run through the real pipeline
-// (Pyodide runtime -> judge -> scorer). reference.py must earn gold, every other
-// non-wrong solution must pass, and every wrong-*.py must fail at least one test.
+// (Pyodide runtime -> judge -> scorer). reference.py must earn gold; other solutions must pass
+// below gold; wrong-*.py must fail a test with a wrong answer; too-slow-*.py must run out of
+// steps on at least one test.
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -16,6 +17,7 @@ const ids = readdirSync(PUZZLES, { withFileTypes: true }).filter(d => d.isDirect
 describe.each(ids)("puzzle %s", id => {
   const P = puzzle(id);
   const files = readdirSync(join(PUZZLES, id, "solutions")).filter(f => f.endsWith(".py")).map(f => f.slice(0, -3));
+  const failing = (f: string) => f.startsWith("wrong-") || f.startsWith("too-slow-");
   const submit = (name: string) => {
     const { request, tests } = buildRequest(P, solution(id, name), { tests: "all" });
     return evaluate(P, tests, { kind: "done", ...rt.run(request) }, { submit: true });
@@ -30,7 +32,7 @@ describe.each(ids)("puzzle %s", id => {
     expect(e.reveal).toBe(P.reveal);
   });
 
-  it.each(files.filter(f => f !== "reference" && !f.startsWith("wrong-")))("%s.py passes, below gold", name => {
+  it.each(files.filter(f => f !== "reference" && !failing(f)))("%s.py passes, below gold", name => {
     const e = submit(name);
     expect(e.status, e.text).toBe("solved");
     expect(e.score?.overall).not.toBe("gold");
@@ -40,5 +42,12 @@ describe.each(ids)("puzzle %s", id => {
     const e = submit(name);
     expect(e.status).toBe("failed");
     expect(e.score).toBeUndefined();
+    expect(e.outcomes.some(o => o.status === "fail"), "fails on a wrong answer, not an error").toBe(true);
+  });
+
+  it.each(files.filter(f => f.startsWith("too-slow-")))("%s.py runs out of steps", name => {
+    const e = submit(name);
+    expect(e.status).toBe("failed");
+    expect(e.outcomes.some(o => o.status === "stopped")).toBe(true);
   });
 });

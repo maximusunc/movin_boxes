@@ -1,0 +1,41 @@
+{
+  "id": "dijkstra-01",
+  "order": 3,
+  "title": "Wet floors",
+  "kind": "weighted_route",
+  "pattern": "Dijkstra's algorithm",
+  "reveal": "You just used Dijkstra's algorithm. Always expanding the cheapest unfinished cell next means the first time you take the goal off the heap, no cheaper route can exist. Interviewers ask this as \"network delay time\", \"path with minimum effort\" or any shortest path with weights.",
+  "keywords": [
+    "dijkstra",
+    "heap",
+    "priority queue",
+    "heapq",
+    "cheapest",
+    "lowest cost",
+    "min-heap",
+    "min heap"
+  ],
+  "brief": "Part of the floor has just been mopped. Driving onto wet floor is slow, so it costs more.\n\n`grid[r][c]` is the cost of driving onto that cell: `1` for dry floor, `5` for wet floor, other numbers where shown, and `-1` for a shelf. A route's cost is the sum of the costs of every cell it drives onto (not the starting cell).\n\nWrite `solve(grid, start, goal)` and return the **cheapest** route as a list of `(row, col)` cells, including `start` and `goal`. Return `[]` if the goal can't be reached.\n\nThe fewest moves isn't always the cheapest. Every `grid[r][c]` you read counts toward your score.",
+  "entry": "solve",
+  "params": [
+    "grid",
+    "start",
+    "goal"
+  ],
+  "starter": "import heapq\n\n\ndef solve(grid, start, goal):\n    rows, cols = len(grid), len(grid[0])\n    best = {start: 0}      # cheapest known cost to each cell\n    heap = [(0, start)]    # (cost so far, cell)\n\n    # Always expand the cheapest cell next.\n    # grid[r][c] is the cost of driving onto (r, c); -1 is a shelf.\n    # Return the route from start to goal, or [] if unreachable.\n\n    return []\n",
+  "thresholds": { "reads": {"gold": 340, "silver": 1600}, "lines": {"gold": 10000, "silver": 20000} },
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Wet aisle", "visible": true, "map": ["S..~~~....", ".#.~~~.##.", ".#.~~~..#.", ".#.###..#.", ".#......#G"]},
+    {"name": "All dry", "map": ["S...#...", ".##.#.#.", "......#G"]},
+    {"name": "Wade or walk round", "map": ["S~~~~~~G", ".######.", "........"]},
+    {"name": "Wet everywhere", "map": ["S~~~~", "~~~~~", "~~~~G"]},
+    {"name": "Steep costs", "map": ["S9.....", ".9.999.", ".9.9.9.", "...9.9G"]},
+    {"name": "Walled off", "map": ["S~#..", "~~#.G", "###.."]},
+    {"name": "Already there", "map": ["~~~", "~.~", "~~~"], "start": [1, 1], "goal": [1, 1]},
+    {"name": "Big wet warehouse", "map": ["S..4~.4.#~#..#..", "..~#.#~~#3.~~~##", ".4...~~~#.3~..#~", ".4~#..~#~..#~##.", "~.2..3#2#....#~.", "..#~2.~~##.~.~4.", "..~~..~~..~...2#", ".~.~4....#4..~.~", "#~2#~..##3...~##", "...#...~.#......", ".~...2...~..#...", ".~..4#.#..~....G"]}
+  ]
+}

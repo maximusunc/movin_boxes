@@ -1,0 +1,40 @@
+{
+  "id": "dp-01",
+  "order": 5,
+  "title": "Packing a cart",
+  "kind": "cart",
+  "pattern": "dynamic programming (0/1 knapsack)",
+  "reveal": "You just used dynamic programming: the 0/1 knapsack. The best load for the first i items at each capacity builds on the best for the first i - 1, so a table of n \u00d7 capacity answers replaces trying every subset. Interviewers ask this as \"partition equal subset sum\", \"target sum\" or knapsack directly.",
+  "keywords": [
+    "dynamic programming",
+    "dp",
+    "knapsack",
+    "table",
+    "memo",
+    "memoization",
+    "subproblem",
+    "capacity"
+  ],
+  "brief": "A cart can carry a total weight of `capacity`. Each item is `(weight, value)`.\n\nWrite `solve(items, capacity)` and return the indices of the items to load so their total value is as large as possible without going over `capacity`. Each item can be loaded once.\n\nTrying every combination works for a few items but takes far too long for twenty. Every `items[i]` you read counts toward your score.",
+  "entry": "solve",
+  "params": [
+    "items",
+    "capacity"
+  ],
+  "starter": "def solve(items, capacity):\n    n = len(items)\n\n    # best[i][c] = the most value you can get from the first i items\n    # with capacity c. Each item: skip it, or load it if it fits.\n    # Then walk back through the table to find which items you loaded.\n\n    return []\n",
+  "thresholds": { "reads": {"gold": 70, "silver": 8000}, "lines": {"gold": 30000, "silver": 60000} },
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Small order", "visible": true, "data": {"items": [[5, 10], [4, 40], [6, 30], [3, 50]], "capacity": 10}},
+    {"name": "Greedy trap", "data": {"items": [[10, 60], [20, 100], [30, 120]], "capacity": 50}},
+    {"name": "Nothing fits", "data": {"items": [[11, 5], [12, 9]], "capacity": 10}},
+    {"name": "Everything fits", "data": {"items": [[1, 1], [2, 2], [3, 3]], "capacity": 10}},
+    {"name": "Exact fit", "data": {"items": [[7, 7], [3, 3], [5, 6], [5, 6]], "capacity": 10}},
+    {"name": "Empty cart", "data": {"items": [[2, 3], [4, 5]], "capacity": 0}},
+    {"name": "Twenty items", "data": {"items": [[10, 42], [20, 13], [14, 43], [18, 45], [21, 9], [22, 5], [18, 21], [20, 19], [9, 50], [18, 39], [20, 35], [15, 45], [7, 19], [23, 14], [19, 29], [3, 47], [5, 15], [21, 7], [12, 54], [3, 57]], "capacity": 100}},
+    {"name": "Twenty-four items", "data": {"items": [[22, 70], [29, 64], [30, 83], [33, 27], [28, 22], [7, 27], [36, 37], [21, 65], [24, 63], [37, 59], [27, 78], [31, 84], [19, 53], [6, 45], [15, 51], [39, 83], [11, 37], [22, 46], [12, 18], [35, 71], [10, 54], [9, 62], [14, 12], [23, 64]], "capacity": 200}}
+  ]
+}

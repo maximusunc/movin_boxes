@@ -1,0 +1,42 @@
+{
+  "id": "bfs-02",
+  "order": 2,
+  "title": "Nearest charger",
+  "kind": "grid_distances",
+  "pattern": "multi-source BFS",
+  "reveal": "You just used multi-source BFS. Starting the search from every charger at once means each cell is reached first from its nearest charger, so one pass over the floor gives every answer. Interviewers ask this as \"rotting oranges\", \"walls and gates\" or \"distance to the nearest 0\".",
+  "keywords": [
+    "multi-source",
+    "multi source",
+    "multiple sources",
+    "all chargers",
+    "every charger",
+    "bfs",
+    "breadth",
+    "queue",
+    "at once",
+    "simultaneous"
+  ],
+  "brief": "Robots need to know how far every spot is from the nearest charger.\n\n`grid[r][c]` is `0` for open floor and `1` for a shelf. `chargers` is a list of `(row, col)` cells. The robot moves up, down, left or right.\n\nWrite `solve(grid, chargers)` and return a grid the same size as the floor: for each open cell, the fewest moves to reach *any* charger (`0` on a charger). Use `-1` for shelves and for cells no charger can reach.\n\nEvery `grid[r][c]` you read counts toward your score.",
+  "entry": "solve",
+  "params": [
+    "grid",
+    "chargers"
+  ],
+  "starter": "from collections import deque\n\n\ndef solve(grid, chargers):\n    rows, cols = len(grid), len(grid[0])\n    dist = [[-1] * cols for _ in range(rows)]\n    queue = deque()\n\n    # Start the search from every charger at once (distance 0),\n    # then spread outward one move at a time.\n    # grid[r][c] == 1 means a shelf.\n\n    return dist\n",
+  "thresholds": { "reads": {"gold": 480, "silver": 1300}, "lines": {"gold": 6000, "silver": 12000} },
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Two chargers", "visible": true, "map": ["C....#....", ".##..#.##.", ".#...#..#.", ".#.###..#.", "......#...", ".##.#.#.#C"]},
+    {"name": "One charger in the middle", "map": [".......", ".#...#.", "...C...", ".#...#.", "......."]},
+    {"name": "Charger in every corner", "map": ["C......C", ".##..##.", ".#....#.", "...##...", "...##...", ".#....#.", ".##..##.", "C......C"]},
+    {"name": "Walled-off rooms", "map": ["C..#.....", "...#.###.", "...#.#.#.", "####.###.", "........."]},
+    {"name": "No chargers at all", "map": ["...", ".#.", "..."]},
+    {"name": "Just a charger", "map": ["C"]},
+    {"name": "Chargers side by side", "map": ["CC.....", "#####..", "......."]},
+    {"name": "Big warehouse", "map": ["C..................C", ".###..###..###..###.", ".###..###..###..###.", "....................", "....................", ".###..###..###..###.", ".###..###..#.#..###.", ".........C..........", "....................", ".###..###..###..###.", ".###..###..###..###.", "....................", "....................", ".###..###..###..###C"]}
+  ]
+}

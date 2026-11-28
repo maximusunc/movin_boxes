@@ -1,0 +1,42 @@
+{
+  "id": "topo-01",
+  "order": 4,
+  "title": "Job dependencies",
+  "kind": "job_order",
+  "pattern": "topological sort",
+  "reveal": "You just used topological sort. Repeatedly doing a job with no unfinished prerequisites (Kahn's algorithm) orders every job, and if some jobs never become free, the dependencies contain a loop. Interviewers ask this as \"course schedule\", \"build order\" or \"alien dictionary\".",
+  "keywords": [
+    "topological",
+    "topo",
+    "kahn",
+    "in-degree",
+    "indegree",
+    "in degree",
+    "prerequisite",
+    "dag",
+    "cycle",
+    "no incoming"
+  ],
+  "brief": "The shift has jobs numbered `0` to `n - 1`. Some jobs depend on others: each pair `(a, b)` in `deps` means job `a` must finish before job `b` starts.\n\nWrite `solve(n, deps)` and return an order that does every job exactly once and respects every dependency. If the dependencies form a loop, no order works: return `[]`.\n\nEvery `deps[i]` you read counts toward your score, so read each dependency once.",
+  "entry": "solve",
+  "params": [
+    "n",
+    "deps"
+  ],
+  "starter": "from collections import deque\n\n\ndef solve(n, deps):\n    needs = [0] * n                   # unfinished jobs each job waits on\n    unlocks = [[] for _ in range(n)]  # jobs each job unblocks\n\n    # Read each dependency once to fill in needs and unlocks.\n    # Then keep doing a job that needs nothing.\n    # If some jobs never become ready, there's a loop: return [].\n\n    return []\n",
+  "thresholds": { "reads": {"gold": 150, "silver": 300}, "lines": {"gold": 1500, "silver": 4000} },
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Morning shift", "visible": true, "data": {"jobs": 6, "deps": [[0, 2], [1, 2], [2, 3], [3, 5], [4, 5]]}},
+    {"name": "No dependencies", "data": {"jobs": 5, "deps": []}},
+    {"name": "One long chain, backwards", "data": {"jobs": 10, "deps": [[9, 8], [8, 7], [7, 6], [6, 5], [5, 4], [4, 3], [3, 2], [2, 1], [1, 0]]}},
+    {"name": "Two jobs waiting on each other", "data": {"jobs": 4, "deps": [[0, 1], [1, 2], [2, 1], [2, 3]]}},
+    {"name": "Diamond", "data": {"jobs": 4, "deps": [[3, 1], [3, 2], [1, 0], [2, 0]]}},
+    {"name": "One job", "data": {"jobs": 1, "deps": []}},
+    {"name": "Big plan", "data": {"jobs": 30, "deps": [[12, 19], [16, 8], [26, 9], [17, 28], [10, 28], [6, 19], [2, 29], [4, 23], [9, 29], [29, 28], [9, 22], [14, 11], [9, 3], [6, 5], [9, 20], [24, 22], [2, 21], [6, 15], [17, 3], [1, 20], [26, 20], [9, 14], [10, 19], [18, 25], [29, 22], [22, 25], [13, 25], [14, 16], [5, 8], [3, 20], [5, 14], [11, 19], [4, 7], [28, 16], [7, 11], [15, 23], [13, 12], [4, 21], [10, 14], [4, 6], [13, 17], [9, 23], [29, 8], [29, 0], [6, 27], [4, 12], [17, 15], [9, 18], [6, 21], [6, 11], [4, 1], [7, 27], [6, 23], [21, 14], [28, 20], [12, 22], [4, 10], [13, 18], [29, 1], [26, 17]]}},
+    {"name": "Loop hidden in a big plan", "data": {"jobs": 30, "deps": [[12, 19], [16, 8], [26, 9], [17, 28], [10, 28], [6, 19], [2, 29], [4, 23], [9, 29], [29, 28], [9, 22], [14, 11], [9, 3], [6, 5], [9, 20], [24, 22], [2, 21], [6, 15], [17, 3], [1, 20], [26, 20], [9, 14], [10, 19], [18, 25], [29, 22], [22, 25], [13, 25], [14, 16], [5, 8], [3, 20], [5, 14], [11, 19], [4, 7], [28, 16], [7, 11], [15, 23], [13, 12], [4, 21], [10, 14], [4, 6], [13, 17], [9, 23], [29, 8], [29, 0], [6, 27], [4, 12], [17, 15], [9, 18], [6, 21], [6, 11], [4, 1], [7, 27], [6, 23], [21, 14], [28, 20], [12, 22], [4, 10], [13, 18], [29, 1], [26, 17], [19, 4], [4, 19]]}}
+  ]
+}
