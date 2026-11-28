@@ -316,3 +316,32 @@ system itself at https://claude.ai/artifact/SVpe1EDKmboYcor1jQ9yD1 (both private
   so a crash always draws its X; below 24px cells, shelves use denser stripes.
 - Applied to the game and the desktop shell: tokens generated into `game/src/theme.css`,
   bundled fonts, the design system's components, and all three views redrawn to its floor rules.
+
+## Milestone 3: campaign, new puzzle types, playtest builds
+
+- **New puzzle kind, `answer`:** each test stores its inputs and the expected output, which
+  `puzzles/tools/fill_expect.py` computes by running the reference solution. Answers are compared
+  exact, unordered, as unordered groups, or as floats, with `expectAny` for ties. Inputs can be
+  read-tracked lists, trees (reading `node.val/left/right` counts) or grids. Views: array (can mark
+  the returned index), intervals, tree, network, and the floor.
+- **21 puzzles in seven chapters** (`puzzles/campaign.json`). Six were written to prove each new
+  view; ten more were written in parallel by helper agents and then checked: puzzle CI, stored
+  answers against the reference, and a read of every brief.
+- **Campaign rules:** every bay in an open chapter is open, and half a chapter opens the next.
+  There's a warehouse map, and settings for theme, Open every bay (playtests), Copy progress report
+  (for tester feedback) and Reset progress.
+- **Installers:** `npm run package` and the "Playtest installers" GitHub workflow (Windows NSIS,
+  macOS DMG, Linux AppImage). Electron fuses are on (no run-as-node, no NODE_OPTIONS or inspector
+  flags, ASAR integrity, load only from ASAR). Packaged builds start Steam only with
+  `MOVIN_STEAM_APP_ID`. The Linux AppImage was built and launched here: Python ready in 3.2 s, and
+  the binary refuses to run as Node.
+
+Known limits:
+- **Medals can't separate some complexities at these sizes.** In Heaviest parcels, a solution that
+  sorts everything earns gold too, because a sort reads each weight once and Python's built-in
+  sort runs no counted lines.
+- **On a few puzzles, plain solutions get silver on reads alone,** because their line counts are
+  close to the reference's.
+- **The installer tooling has a moderate advisory** (`minimatch` denial of service, via
+  electron-builder). It's build-time only, on our own files, and doesn't ship to players.
+- **Installers are unsigned;** testers see an OS warning the first time (`docs/PLAYTEST.md`).

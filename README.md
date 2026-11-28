@@ -6,20 +6,23 @@ code reads and every move the robot makes, judges the result properly, and score
 how little work your code did. After a solve it tells you the pattern you just used
 ("You just used BFS").
 
-Status: five puzzles and interview mode, in the browser and in the Electron shell. The plan and
-the decisions behind it are in [`docs/PLAN.md`](docs/PLAN.md).
+Status: a 21-puzzle campaign in seven chapters, interview mode, and installers for playtesting.
+The plan and the decisions behind it are in [`docs/PLAN.md`](docs/PLAN.md); how to build installers
+and run a playtest is in [`docs/PLAYTEST.md`](docs/PLAYTEST.md).
 
-| # | Puzzle | Pattern |
+| Chapter | Bays | Patterns |
 |---|---|---|
-| 1 | First route | BFS |
-| 2 | Nearest charger | multi-source BFS |
-| 3 | Wet floors | Dijkstra's algorithm |
-| 4 | Job dependencies | topological sort |
-| 5 | Packing a cart | dynamic programming (0/1 knapsack) |
+| Receiving | Hello, robot · First route | a first loop, BFS |
+| Aisles | Nearest charger · Pallet stacks · Biggest stack | multi-source BFS, flood fill |
+| Loading dock | Pair of parcels · Find the SKU · Busiest stretch | two pointers, binary search, sliding window |
+| Dispatch | Wet floors · Delivery windows · Docks needed · Heaviest parcels | Dijkstra, merging intervals, heaps |
+| Back office | Org chart depth · Valid shelf labels · Common manager | tree recursion, BST bounds, LCA |
+| Conveyor network | Job dependencies · Conveyor networks · Redundant belt | topological sort, union-find |
+| Packing | Packing a cart · Pallet change · Rising stack | dynamic programming |
 
-**Interview mode** (any puzzle): pick 15, 30 or 45 minutes, explain your approach before the
-editor unlocks, code with Run showing only pass or fail, then submit for the full replay, the
-score and a hire signal. Running out of time submits what you have.
+Every bay in an open chapter is playable; solving half a chapter opens the next. **Interview mode**
+(any puzzle): pick 15, 30 or 45 minutes, explain your approach before the editor unlocks, code with
+Run showing only pass or fail, then submit for the full replay, the score and a hire signal.
 
 ## Layout
 
@@ -48,6 +51,8 @@ npm test                          # engine tests, then a build and end-to-end te
 npm run test:desktop              # the Electron shell's tests
 npm run typecheck
 npm run build                     # game/dist, fully offline (Pyodide is bundled)
+npm run package                   # installers for this OS in desktop/release/ (see docs/PLAYTEST.md)
+npm run measure -- <puzzle-id>    # every solution file of a puzzle through the engine, with totals
 ```
 
 `npm run test:engine` alone is fast (about 10 seconds) and covers the runner, judge, scorer,
