@@ -1,0 +1,18 @@
+{
+  "chapters": [
+    { "id": "receiving", "title": "Receiving", "blurb": "Your first shift. Learn the floor: read cells, return a route, watch the robot drive it.",
+      "puzzles": ["intro-01", "bfs-01"] },
+    { "id": "aisles", "title": "Aisles", "blurb": "Search the floor one ring at a time, from one place or from many, and measure what you find.",
+      "puzzles": ["bfs-02", "flood-01", "flood-02"] },
+    { "id": "loading-dock", "title": "Loading dock", "blurb": "Lines of parcels: two pointers, halving the search, and a window that slides.",
+      "puzzles": ["twoptr-01", "bsearch-01", "window-01"] },
+    { "id": "dispatch", "title": "Dispatch", "blurb": "Timetables and priorities: cheapest routes, delivery windows, and always taking the next most urgent job.",
+      "puzzles": ["dijkstra-01", "merge-01", "heap-01", "heap-02"] },
+    { "id": "back-office", "title": "Back office", "blurb": "Org charts and shelf labels: trees, and thinking about each part on its own.",
+      "puzzles": ["tree-01", "tree-02", "tree-03"] },
+    { "id": "conveyors", "title": "Conveyor network", "blurb": "Jobs that wait on jobs, and belts that join stations into networks.",
+      "puzzles": ["topo-01", "uf-01", "uf-02"] },
+    { "id": "packing", "title": "Packing", "blurb": "Build the best answer out of answers to smaller questions.",
+      "puzzles": ["dp-01", "dp-02", "dp-03"] }
+  ]
+}

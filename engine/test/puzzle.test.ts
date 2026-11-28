@@ -5,7 +5,7 @@ import { loadPuzzle, PuzzleError, type RouteInput } from "../src/index.ts";
 
 const PUZZLES = join(import.meta.dirname, "../../puzzles");
 const readPuzzle = (id: string) => JSON.parse(readFileSync(join(PUZZLES, id, "puzzle.json"), "utf8"));
-const ids = readdirSync(PUZZLES, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+const ids = readdirSync(PUZZLES, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== "tools").map(d => d.name);
 
 describe("puzzle files", () => {
   it.each(ids)("%s loads", id => {

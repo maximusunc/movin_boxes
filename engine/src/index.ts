@@ -34,3 +34,6 @@ export { explain, finishInterview, MIN_WORDS, namedKeywords, recordRun, startInt
 export type { InterviewReport, InterviewState, Signal } from "./interview/session.ts";
 
 export { Answer, matches, plain } from "./kinds/answer.ts";
+
+export { CampaignError, loadCampaign, needToOpenNext, progress } from "./campaign/campaign.ts";
+export type { Campaign, Chapter, ChapterStatus, Progress, PuzzleStatus, RawCampaign, RawChapter } from "./campaign/campaign.ts";

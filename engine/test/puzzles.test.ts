@@ -12,7 +12,7 @@ import { PUZZLES, puzzle, solution } from "./support/puzzles.ts";
 let rt: Runtime;
 beforeAll(async () => { rt = await nodeRuntime(); });
 
-const ids = readdirSync(PUZZLES, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+const ids = readdirSync(PUZZLES, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== "tools").map(d => d.name);
 
 describe.each(ids)("puzzle %s", id => {
   const P = puzzle(id);
