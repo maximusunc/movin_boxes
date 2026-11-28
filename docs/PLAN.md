@@ -1,0 +1,205 @@
+# Plan: from Aisle Runner to a Steam puzzle game
+
+Status: **proposal, waiting for approval.** Nothing in the existing app has been changed or removed.
+
+## 1. What's in the repo today
+
+**Aisle Runner** is a static web app for interview practice. You write Python in the browser
+and watch your algorithm drive a warehouse robot.
+
+| Part | What it is |
+|---|---|
+| Stack | Plain HTML/CSS and native ES modules (no build step, no framework), canvas rendering, `localStorage` for progress |
+| Python | [Brython](https://brython.info/) 3.14.3, loaded from jsDelivr at runtime. It runs in a Web Worker, falling back to the main thread |
+| `harness.py` (~800 lines) | Runs inside Brython. Wraps inputs in instrumented `Grid`/`Row`/`Arr` classes that count every read, raises `StepLimit` past a read budget, and records an event log for replay. It finds `visited`, `queue` and `dist` by inspecting stack frames and matching variable names |
+| `js/python.js` | Worker lifecycle: a 10 s wall-clock timeout, then kill and respawn |
+| `js/problems/` | 117 problems, one JS module each. Each module is code, not data: `levels()`, `hidden()`, `check()`, `budget()` |
+| `js/views/` | 8 canvas views (grid, belt, array, intervals, graph, tree, linked list, speed) |
+| `js/interview.js` | 5 tiers (L1–L5), a timed mock interview that picks 2 problems and gives a Hire/No Hire signal, and tier unlocks |
+| `tests/` | A Playwright runner that submits `tests/solutions/<id>.py` for every problem and checks that `<id>.slow.py` brute force gets flagged |
+
+**What works** (full test suite: 117/117 problems pass, run locally with Brython from npm because the CDN is blocked here)
+- The whole loop works in a browser: edit, Run (traces the first example), Submit (example plus
+  hidden tests), scrubbable replay, and a verdict.
+- The grid judge (`judgeGrid` in `js/views/grid.js`) already checks paths properly: the start
+  cell, each step is one cell up/down/left/right, no shelves, the end cell, and the length
+  against a reference BFS. Dijkstra (`wet`) also checks cost.
+- Read counting and read budgets ("correct, but too slow for L3") already exist.
+- Reference solutions and brute-force variants exist for every problem, so the test assets are
+  valuable.
+
+**Half-built or fragile, measured against the new goal**
+- **Brython isn't CPython.** It's a JS reimplementation, so semantics, error messages and
+  stdlib coverage differ, and it is slow. It's also loaded from a CDN, so the app breaks
+  offline, which rules it out for a Steam build.
+- **Problems are code, not data.** The test cases, the judge and the budget all live in JS
+  functions.
+- **Engine and UI are tangled.** The judge lives in a view file, and `main.js` evaluates
+  results and writes to the DOM in the same functions.
+- **Visualizing `visited`/`queue` depends on how you name variables.** That's fine for hints,
+  but it's not a basis for scoring.
+- **One metric.** Scoring uses only "reads". There's no robot-steps or instruction count, and
+  no score thresholds or medals.
+- **Replay** is recorded only for the first case, and only for display. It isn't a reproducible
+  record of a run.
+- **The main-thread fallback has no timeout**, so an infinite loop freezes the page.
+- **The editor is a `<textarea>`** with a hand-rolled gutter.
+- Minor: the README still refers to an `app.js` that no longer exists.
+
+## 2. Keep, change, remove
+
+**Keep (port into the new engine)**
+- The shortest-path judge logic (step validation and the BFS/Dijkstra reference).
+- The idea of an instrumented grid that counts reads.
+- The worker, timeout and respawn pattern.
+- `tests/solutions/*.py` and `*.slow.py`, which become reference and negative fixtures for puzzles.
+- The warehouse theme, the playback/scrubber UX, and the light/dark theme tokens.
+- The interview-mode ideas (timer, tiers, hire signal), reworked to match the new spec.
+
+**Change**
+- Brython → **Pyodide** (real CPython compiled to WebAssembly), bundled locally rather than
+  loaded from a CDN.
+- JS problem modules → **puzzle data files** plus named judge plugins in the engine.
+- Variable-name heuristics → **explicit instrumentation** (reads go through the grid object; line
+  events come from `sys.settrace`). The name heuristics can stay as optional visual hints.
+- Plain JS without a build step → **TypeScript + Vite**. Bundling Pyodide and packaging for
+  desktop need a build step anyway.
+- `<textarea>` → **CodeMirror 6** (Python mode, works offline).
+- `localStorage` → a storage interface, so a Steam Cloud save file can sit behind it.
+
+**Remove (only after approval, and archive rather than delete)**
+- Most of the 117 problems (linked lists, design classes, string parsing) don't fit "warehouse
+  job" puzzles for v1. Proposal: keep the current app working on `master`. Once the slice
+  works, move it to `legacy/` on this branch and reskin problems into puzzles one at a time.
+- The CDN loading of Python.
+
+## 3. Stack for Steam
+
+What matters most is real Python that is offline, sandboxed and deterministic. Pyodide gives all
+three inside any modern web engine, and its sandbox comes from WebAssembly plus a worker. That
+points toward a web-based client.
+
+| Option | Real Python | Steam integration | Notes |
+|---|---|---|---|
+| **Electron + Pyodide** (recommended) | Pyodide in a Worker, the same as the web version | `steamworks.js` (Node addon): achievements, Cloud, overlay | Ships its own Chromium, so it behaves the same on Windows, macOS, Linux and Steam Deck. Large download (~150 MB+), which is fine on Steam. Known issue: the Steam overlay inside Electron needs workarounds, so test it early. Reuses all current web code |
+| Tauri + Pyodide | Same | Rust `steamworks` crate | Smaller, but uses the OS webview (WebView2 / WKWebView / WebKitGTK). WebKitGTK on Linux and Deck is the weak spot for WASM performance and consistency. A reasonable fallback if size matters |
+| Godot 4 | No maintained embedded CPython for Godot 4. Options are a custom CPython GDExtension or a subprocess | GodotSteam (mature) | Great for game feel, but means a full rewrite plus building and sandboxing native CPython per platform |
+| Unity | IronPython is not CPython. pythonnet or a subprocess gives real CPython but no sandbox | Steamworks.NET / Facepunch (mature) | Same rewrite and sandboxing problem as Godot |
+
+**Recommendation:** stay on the web stack, add TypeScript and Vite, swap Brython for Pyodide, and
+ship with Electron plus `steamworks.js`. The same engine package then runs in a browser
+(for a web demo) and later on mobile (Capacitor), and headless in Node for tests and for
+re-verifying leaderboard submissions on a server.
+
+## 4. Running player Python safely and step by step
+
+**Sandbox**
+- Pyodide runs in a dedicated Web Worker: no DOM, a memory-only filesystem, and no Node in
+  Electron (`contextIsolation`, `nodeIntegration: false`, `sandbox: true`, strict CSP, no
+  remote content).
+- Block escape hatches before user code runs: remove `js`, `pyodide.ffi`, `pyodide.http`
+  and `micropip` from `sys.modules`, and add an import hook that allows only a list of stdlib
+  modules (`collections`, `heapq`, `math`, `itertools`, `functools`, `bisect`, `typing`, ...).
+- The threat model is mostly "don't hang or break the game" rather than "hostile code". This
+  matters more once solutions are shared.
+
+**Infinite loops: two layers**
+1. A **deterministic step budget**. `sys.settrace` line events count the "instructions" run.
+   Going over the puzzle's limit raises inside Python, so it fails the same way every time and
+   shows the line it stopped on.
+2. A **wall-clock watchdog** for what tracing can't see, such as one huge C-level operation
+   like `10**10**7`. First use Pyodide's interrupt buffer (`setInterruptBuffer`, which needs
+   `SharedArrayBuffer`; Electron can enable cross-origin isolation). If that doesn't stop it,
+   `worker.terminate()` and switch to a **pre-warmed spare worker** so a restart is instant.
+
+**Tracking reads**
+- Player code receives a `Warehouse`/`Grid` object, not a raw list. Every `grid[r][c]` (and
+  any helper such as `grid.neighbors(cell)`) appends `{"k":"read","cell":[r,c],"line":n}` to
+  the log and counts toward the "cells read" metric. Reading through the object is the only way
+  to get at the data, so the count can't be dodged.
+- `sys.settrace` also attaches the current source line to each event, so the editor can
+  highlight the running line in sync with the robot.
+
+**Deterministic replay**
+- A run produces an **event log**: reads, line markers, `print` output, optional `visited`/`queue`
+  snapshots, the return value and the final metrics. The animation is a pure function of
+  `(puzzle, log)`. Playback never re-runs the code, so what you watch is exactly what happened.
+- To make runs reproducible, set `PYTHONHASHSEED=0`, seed `random` from the puzzle, and stub
+  `time`. Then `(engine version, puzzle hash, code)` always produces the same log. That's also
+  what later lets a leaderboard server re-run a submission and verify its score.
+- Cap the log size. Trace the visible test in full, and count only metrics on hidden tests.
+
+## 5. Engine/UI split and puzzle format
+
+```
+engine/            TypeScript, no DOM; runs in browser, worker and Node
+  puzzles/         loader + schema validation
+  runner/          Pyodide worker, Python harness (instrumented grid, tracer, budgets)
+  judge/           plugins: shortest_path, multi_source, weighted, topo_order, knapsack...
+  scorer/          correctness gate → reads → robot steps → instructions; medal thresholds
+  sim/             (puzzle, log) → frames for animation
+game/              Vite UI: editor, canvas renderer, playback, results, interview mode
+desktop/           Electron shell (+ steamworks.js in milestone 2)
+puzzles/*.json     data: grid, start, goal, rules, tests, judge, thresholds, reveal text
+puzzles/solutions/ reference + slow + wrong solutions used by CI
+```
+
+An example puzzle file:
+
+```json
+{
+  "id": "bfs-01", "title": "First route", "pattern": "BFS",
+  "reveal": "You just used breadth-first search.",
+  "signature": "solve(grid, start, goal) -> list[tuple[int, int]]",
+  "brief": "brief.md",
+  "rules": {"moves": 4, "wall": 1},
+  "judge": "shortest_path",
+  "tests": [{"name": "Starter aisle", "visible": true, "map": ["S..#....", "...", "......#G"]},
+            {"name": "Walled off", "map": ["..."]}],
+  "limits": {"instructions": 200000, "seconds": 5},
+  "thresholds": {"reads": {"gold": 60, "silver": 120}, "steps": {"gold": 13}},
+  "reference": "solutions/bfs-01.py"
+}
+```
+
+CI runs every puzzle's reference solution headless (Pyodide in Node). It must pass, and it
+can set the default thresholds.
+
+## 6. Milestone 1: vertical slice (one BFS puzzle)
+
+Goal: in the browser (Electron shell included if time allows, no Steam yet), write `solve()` in
+CodeMirror, press Run, watch the robot move with read cells highlighted, get a real verdict and a
+score, and see "You just used BFS."
+
+Small commits, in this order:
+1. Scaffold `engine/` and `game/` with TypeScript, Vite and Vitest. The legacy app stays untouched.
+2. Puzzle schema, loader and `puzzles/bfs-01.json` (ported from the current Starter aisle and
+   hidden cases), plus reference, slow and wrong solutions.
+3. Runner: a Pyodide worker bundled offline, the harness (instrumented grid and tracer), step
+   budget, watchdog with a spare worker, and deterministic env. Node tests for: correct, infinite
+   loop, exception, forbidden import, and same code giving an identical log.
+4. Judge `shortest_path`: port `judgeGrid`, with unit tests for each failure (wrong start,
+   diagonal, jump, wall, short, too long, unreachable).
+5. Scorer: correctness gate, then reads, robot steps and instructions, mapped to medals.
+6. Sim: log → frames (read flash, visited/queue overlay, robot drive) as pure functions with tests.
+7. UI: editor, canvas grid renderer (port `drawGrid`), Run/Submit, playback and scrubber, results
+   card with pattern reveal.
+8. A Playwright end-to-end test of the slice. Optionally, a minimal Electron wrapper to prove
+   Pyodide loads offline from disk.
+
+**Done when:** the reference solution earns gold, the brute-force/DFS version passes with a worse
+read score, a wrong path fails with a precise reason, and `while True: pass` stops cleanly within
+the limit. All of it is covered by automated tests.
+
+**Milestone 2 (sketch):** Electron + `steamworks.js` (achievements, Cloud saves), interview mode
+(timer, animation hidden until submit, an "explain your approach" box), and puzzles 2–5 (multi-source
+BFS, Dijkstra, topological sort, knapsack) as data files.
+
+## Open questions
+1. "Steps taken": the robot's moves (path length), the instructions Python executed, or both?
+   The proposal tracks both and ranks by reads, then moves, then instructions.
+2. "Cells read": all reads, or distinct cells? The proposal scores all reads and shows distinct
+   cells as a stat.
+3. Is it OK to retire the 117-problem app to `legacy/` once the slice works, and reskin problems
+   into puzzles over time?
+4. Electron or Tauri? The proposal is Electron for consistency on Steam Deck and Linux.
