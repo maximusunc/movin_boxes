@@ -6,3 +6,10 @@ export const ENGINE_VERSION = "0.1.0";
 
 export { loadPuzzle, parseMap, PuzzleError } from "./puzzle/load.ts";
 export type * from "./puzzle/types.ts";
+
+export type * from "./runner/protocol.ts";
+export { buildRequest, gridArgs } from "./runner/request.ts";
+export { createRuntime, PYODIDE_OPTIONS } from "./runner/runtime.ts";
+export type { PyodideLike, Runtime } from "./runner/runtime.ts";
+export { Supervisor } from "./runner/supervisor.ts";
+export type { Isolate, SupervisorOptions } from "./runner/supervisor.ts";
