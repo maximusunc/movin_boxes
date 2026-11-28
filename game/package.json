@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p . && tsc -p e2e",
+    "test:e2e": "vite build && vitest run --config e2e/vitest.config.ts"
   },
   "dependencies": {
     "@codemirror/lang-python": "6.2.1",

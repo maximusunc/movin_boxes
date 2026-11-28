@@ -8,7 +8,8 @@
     "dev": "npm -w game run dev",
     "build": "npm -w game run build",
     "test:engine": "npm -w engine test",
-    "typecheck": "npm -w engine run typecheck && npm -w game run typecheck"
+    "typecheck": "npm -w engine run typecheck && npm -w game run typecheck",
+    "test:e2e": "npm -w game run test:e2e"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
