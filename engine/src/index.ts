@@ -22,3 +22,6 @@ export { compareTotals, medalFor, RANKED, score } from "./score/score.ts";
 export type { Medal, Score, ScoredMetric, Totals } from "./score/score.ts";
 export { evaluate } from "./evaluate.ts";
 export type { Evaluation, OutcomeStatus, TestOutcome } from "./evaluate.ts";
+
+export { buildTimeline } from "./sim/timeline.ts";
+export type { Frame, Timeline } from "./sim/timeline.ts";
