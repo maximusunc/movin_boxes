@@ -195,11 +195,11 @@ the limit. All of it is covered by automated tests.
 (timer, animation hidden until submit, an "explain your approach" box), and puzzles 2–5 (multi-source
 BFS, Dijkstra, topological sort, knapsack) as data files.
 
-## Open questions
-1. "Steps taken": the robot's moves (path length), the instructions Python executed, or both?
-   The proposal tracks both and ranks by reads, then moves, then instructions.
-2. "Cells read": all reads, or distinct cells? The proposal scores all reads and shows distinct
-   cells as a stat.
-3. Is it OK to retire the 117-problem app to `legacy/` once the slice works, and reskin problems
-   into puzzles over time?
-4. Electron or Tauri? The proposal is Electron for consistency on Steam Deck and Linux.
+## Decisions (approved)
+1. "Steps taken" means both robot moves and executed Python lines. Ranking: correctness, then
+   reads, then robot moves, then lines executed.
+2. "Cells read" counts every read for the score. Distinct cells are shown as an extra stat.
+3. The current app moves to `legacy/` once the slice works. All 117 problems are meant to come
+   over as puzzles over time. Most map directly to warehouse jobs. Linked lists, design classes
+   and text parsing get a looser theme (conveyor chains, "build the warehouse system").
+4. Desktop shell: Electron.
