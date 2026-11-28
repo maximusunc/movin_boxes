@@ -46,5 +46,8 @@ export async function launch(env: Record<string, string> = {}): Promise<Launched
   return { app, page, domMs: performance.now() - t0, t0 };
 }
 
-export const pythonReady = (page: Page) =>
-  page.waitForFunction(() => document.getElementById("pyStatus")?.textContent === "Python ready", null, { timeout: 90000 });
+/** Waits for Python, then closes the warehouse map, which opens by itself on a first launch. */
+export async function pythonReady(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.getElementById("pyStatus")?.textContent === "Python ready", null, { timeout: 90000 });
+  await page.evaluate(() => (document.getElementById("mapDialog") as HTMLDialogElement | null)?.close());
+}
