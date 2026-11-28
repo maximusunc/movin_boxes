@@ -1,6 +1,6 @@
 # Plan: from Aisle Runner to a Steam puzzle game
 
-Status: **proposal, waiting for approval.** Nothing in the existing app has been changed or removed.
+Status: **approved; milestone 1 done** (see "Milestone 1 status" at the end). The original app now lives in `legacy/`, unchanged.
 
 ## 1. What's in the repo today
 
@@ -203,3 +203,33 @@ BFS, Dijkstra, topological sort, knapsack) as data files.
    over as puzzles over time. Most map directly to warehouse jobs. Linked lists, design classes
    and text parsing get a looser theme (conveyor chains, "build the warehouse system").
 4. Desktop shell: Electron.
+
+## Milestone 1 status
+
+Done:
+- Steps 1–8.
+- 80 engine tests: runner, sandbox guard rails, watchdog with real worker threads, judge, scorer,
+  timeline, and puzzle CI over every solution file.
+- 12 end-to-end tests in headless Chromium.
+- Done criteria met: the reference earns gold; plain BFS earns silver (it re-reads shelves);
+  wrong routes fail with the exact move or length; `while True: pass` stops on the line budget;
+  a hang inside one C call is stopped by the watchdog, and the next run uses the warm spare.
+
+Measured on `bfs-01` (all 10 tests):
+
+| Solution | Reads | Distinct | Lines | Result |
+|---|---|---|---|---|
+| `reference.py` | 567 | 567 | 9,958 | gold |
+| `plain.py` | 700 | 567 | 7,078 | silver |
+| `slow.py` | 1,599 | 597 | 6,594 | bronze |
+
+Not done yet, first in line for milestone 2:
+- **Electron shell.** The optional step 8 item. Loading Pyodide from disk will need a custom
+  `app://` protocol that sends the same COOP/COEP headers the Vite server does, because module
+  workers and SharedArrayBuffer don't work from `file://`.
+- **`visited`/`queue` overlay.** The legacy app guessed these from variable names. The runner
+  could record them as optional snapshots in the event log without affecting scoring.
+- **Known limits of the guard rails.** They're documented in `harness.py`. Ordering that depends
+  on `id()` (sets of custom objects) isn't reproducible across sessions. Class attributes on
+  stdlib classes can be monkeypatched within one session. `str.format` can read attributes for
+  display. None of these affect grid reads or the judge.
