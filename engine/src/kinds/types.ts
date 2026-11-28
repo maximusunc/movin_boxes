@@ -1,4 +1,4 @@
-import type { Cell, Input, RawTest } from "../puzzle/types.ts";
+import type { Cell, Input, RawPuzzle, RawTest } from "../puzzle/types.ts";
 import type { RunArg } from "../runner/protocol.ts";
 
 export interface Verdict {
@@ -29,6 +29,8 @@ export interface Verdict {
   order?: number[];
   /** cart: the chosen item indices. */
   chosen?: number[];
+  /** answer: indices to mark on the array view. */
+  highlight?: number[];
 }
 
 /** What the animation needs to know about each argument: read-tracked grids and lists. */
@@ -37,7 +39,7 @@ export type ArgShape = { kind: "grid"; rows: number; cols: number } | { kind: "l
 export interface KindSpec<I extends Input = Input> {
   kind: I["kind"];
   /** Parses one test. Adds to `problems` and returns null if the test is invalid. */
-  parse(raw: RawTest, where: string, problems: string[]): I | null;
+  parse(raw: RawTest, where: string, problems: string[], puzzle?: Partial<RawPuzzle>): I | null;
   /** The arguments passed to the player's function, in order. */
   args(input: I): RunArg[];
   /** Shape of each argument, for the animation. */

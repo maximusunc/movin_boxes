@@ -4,7 +4,19 @@
 export type Cell = readonly [row: number, col: number];
 
 /** What a puzzle asks for. Each kind is a module in engine/src/kinds/. */
-export type PuzzleKind = "grid_route" | "grid_distances" | "weighted_route" | "job_order" | "cart";
+export type PuzzleKind = "grid_route" | "grid_distances" | "weighted_route" | "job_order" | "cart" | "answer";
+
+/** How an "answer" puzzle compares the return value with the expected one. */
+export type Compare = "exact" | "unordered" | "unordered-groups" | "float";
+/** Which view draws an "answer" puzzle, from its first read-tracked argument. */
+export type AnswerView = "array" | "intervals" | "tree" | "network" | "floor";
+
+export interface AnswerSettings {
+  compare: Compare;
+  view: AnswerView;
+  /** Mark the returned index (or indices) on the array view. */
+  show?: "index" | "indices";
+}
 
 /** One test case as written in the file. Grid kinds use `map`; the others use `data`. */
 export interface RawTest {
@@ -57,6 +69,8 @@ export interface RawPuzzle {
   starter: string;
   limits: Limits;
   thresholds?: Thresholds;
+  /** Required for kind "answer". */
+  answer?: AnswerSettings;
   tests: RawTest[];
 }
 
@@ -69,7 +83,22 @@ export interface OrderInput { kind: "job_order"; jobs: number; deps: Array<[numb
 /** Items are [weight, value]. */
 export interface CartInput { kind: "cart"; items: Array<[number, number]>; capacity: number }
 
-export type Input = RouteInput | DistancesInput | WeightedInput | OrderInput | CartInput;
+/** One argument of an "answer" puzzle. list, tree and grid are read-tracked; value is not. */
+export type AnswerArg =
+  | { list: unknown[] }
+  | { tree: unknown[] }  // level order, null for a gap
+  | { grid: number[][] }
+  | { value: unknown };
+
+export interface AnswerInput extends AnswerSettings {
+  kind: "answer";
+  args: AnswerArg[];
+  /** The expected return value; or any one of expectAny. */
+  expect?: unknown;
+  expectAny?: unknown[];
+}
+
+export type Input = RouteInput | DistancesInput | WeightedInput | OrderInput | CartInput | AnswerInput;
 export type GridInput = RouteInput | DistancesInput | WeightedInput;
 
 export interface Test<I extends Input = Input> {

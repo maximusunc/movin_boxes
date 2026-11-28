@@ -43,11 +43,11 @@ export function loadPuzzle(raw: unknown): Puzzle {
     if (!isObj(t)) { problems.push(`${where} is not an object`); tests.push(null); return; }
     const rt = t as Partial<RawTest>;
     if (!isStr(rt.name)) problems.push(`${where}.name is missing`);
-    const input = spec ? spec.parse(rt as RawTest, where, problems) : null;
+    const input = spec ? spec.parse(rt as RawTest, where, problems, p) : null;
     tests.push(input && { name: rt.name ?? where, visible: rt.visible === true, input });
   });
   if (tests.length && !p.tests!.some(t => isObj(t) && t.visible === true)) problems.push("at least one test must be visible");
-  if (problems.length) throw new PuzzleError(problems);
+  if (problems.length) throw new PuzzleError([...new Set(problems)]);
   return { ...(p as RawPuzzle), tests: tests as Test[] };
 }
 

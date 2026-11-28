@@ -237,6 +237,54 @@ class List:
         return repr(list(self))
 
 
+class TreeNode:
+    """A node of a read-only binary tree input. Reading node.val, node.left or node.right counts
+    as one read of that node."""
+
+    __slots__ = ("_a", "_i", "_v", "_l", "_r")
+
+    def __init__(self, arg, index, val):
+        object.__setattr__(self, "_a", arg)
+        object.__setattr__(self, "_i", index)
+        object.__setattr__(self, "_v", val)
+        object.__setattr__(self, "_l", None)
+        object.__setattr__(self, "_r", None)
+
+    @property
+    def val(self):
+        return _read(self._a, self._i, -1, self._v)
+
+    @property
+    def left(self):
+        return _read(self._a, self._i, -1, self._l)
+
+    @property
+    def right(self):
+        return _read(self._a, self._i, -1, self._r)
+
+    def __setattr__(self, name, value):
+        raise TypeError("the tree is read-only; build your own structure if you need to change it")
+
+    def __repr__(self):
+        return "TreeNode(" + repr(self._v) + ")"
+
+
+def _build_tree(arg, values):
+    """Level-order values (None for a gap) -> root TreeNode. Node i is the i-th non-None value."""
+    if not values or values[0] is None:
+        return None
+    nodes = []
+    for v in values:
+        nodes.append(None if v is None else TreeNode(arg, sum(1 for n in nodes if n is not None), _frozen(v)))
+    kids = iter(nodes[1:])
+    for node in nodes:
+        if node is None:
+            continue
+        object.__setattr__(node, "_l", next(kids, None))
+        object.__setattr__(node, "_r", next(kids, None))
+    return nodes[0]
+
+
 # ---------------------------------------------------------------- sandbox guard rails
 
 class Forbidden(Exception):
@@ -314,6 +362,8 @@ def _jsonify(x, depth=0):
         return {"__repr": "the grid itself"}
     if isinstance(x, List):
         return {"__repr": "the input list itself"}
+    if isinstance(x, TreeNode):
+        return {"__repr": "a tree node (" + repr(x._v) + ")"}
     try:
         if type(x).__name__ == "deque":
             return [_jsonify(v, depth + 1) for v in list(x)[:100000]]
@@ -367,6 +417,8 @@ def _make_arg(spec, index):
         return Grid(index, spec["rows"])
     if kind == "list":
         return List(index, spec["items"])
+    if kind == "tree":
+        return _build_tree(index, spec["values"])
     if kind == "cell":
         return (spec["at"][0], spec["at"][1])
     if kind == "cells":

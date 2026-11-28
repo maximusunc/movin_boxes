@@ -32,3 +32,5 @@ export type { Frame, Timeline } from "./sim/timeline.ts";
 
 export { explain, finishInterview, MIN_WORDS, namedKeywords, recordRun, startInterview, TIME_LIMITS, timeLeft, wordCount } from "./interview/session.ts";
 export type { InterviewReport, InterviewState, Signal } from "./interview/session.ts";
+
+export { Answer, matches, plain } from "./kinds/answer.ts";

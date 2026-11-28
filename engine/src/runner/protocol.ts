@@ -7,6 +7,7 @@ import type { Cell } from "../puzzle/types.ts";
 export type RunArg =
   | { kind: "grid"; rows: number[][] }
   | { kind: "list"; items: unknown[] }
+  | { kind: "tree"; values: unknown[] }
   | { kind: "cell"; at: Cell }
   | { kind: "cells"; at: Cell[] }
   | { kind: "value"; value: unknown };
