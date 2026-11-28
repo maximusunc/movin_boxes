@@ -11,21 +11,26 @@ export interface View {
 }
 
 export type Colors = Record<
-  "bg" | "grid" | "shelf" | "shelfEdge" | "read" | "reading" | "robot" | "robotInk" | "goal" | "trail" | "crash" | "wet" | "charger" | "ink" | "muted" | "node" | "panel",
+  "bg" | "surface" | "raised" | "line" | "lineControl" | "ink" | "muted" | "floor" | "floorLine" | "shelf" | "shelfEdge" | "hazard" | "wet" |
+  "read" | "readOnShelf" | "reading" | "route" | "robot" | "onRobot" | "goal" | "crash" | "pass" | "accent" | "onAccent" | "monoFont" | "displayFont",
   string
 >;
 
+/** The Floor Tape tokens the views draw with, read from the page's CSS (so both shifts work). */
 export function readColors(el: HTMLElement): Colors {
   const cs = getComputedStyle(el);
   const v = (name: string) => cs.getPropertyValue("--" + name).trim();
   return {
-    bg: v("floor-bg"), grid: v("floor-grid"), shelf: v("floor-shelf"), shelfEdge: v("floor-shelf-edge"), read: v("floor-read"),
-    reading: v("floor-reading"), robot: v("floor-robot"), robotInk: v("floor-robot-ink"), goal: v("floor-goal"), trail: v("floor-trail"),
-    crash: v("floor-crash"), wet: v("floor-wet"), charger: v("floor-charger"), ink: v("ink"), muted: v("muted"), node: v("floor-node"), panel: v("panel")
+    bg: v("bg"), surface: v("surface"), raised: v("raised"), line: v("line"), lineControl: v("line-control"), ink: v("ink"), muted: v("ink-muted"),
+    floor: v("floor"), floorLine: v("floor-line"), shelf: v("shelf"), shelfEdge: v("shelf-edge"), hazard: v("accent"), wet: v("wet"),
+    read: v("read"), readOnShelf: v("read-on-shelf"), reading: v("reading"), route: v("route"), robot: v("robot"), onRobot: v("on-robot"),
+    goal: v("ink"), crash: v("crash"), pass: v("pass"), accent: v("accent"), onAccent: v("on-accent"),
+    monoFont: v("font-mono") || "monospace", displayFont: v("font-display") || "sans-serif"
   };
 }
 
-export const swatch = (cls: string, label: string) => `<span><i class="sw ${cls}"></i>${label}</span>`;
+/** One legend entry: a swatch (a class from the design system's .mb-legend) and its name. */
+export const swatch = (cls: string, label: string) => `<span><i class="${cls}"></i>${label}</span>`;
 
 /** Hosts one view on a canvas, resizing with its container and redrawing on theme changes. */
 export class Stage {
@@ -45,6 +50,8 @@ export class Stage {
     this.ctx = canvas.getContext("2d")!;
     new ResizeObserver(() => this.resize()).observe(wrap);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.draw());
+    // Fonts arrive after first paint; redraw so labels use the real faces.
+    document.fonts?.ready.then(() => this.draw());
   }
 
   show(view: View, test: Test, frame: Frame | null, verdict?: Verdict): void {

@@ -1,38 +1,57 @@
 // Grid view for the floor puzzles: route (robot drives the returned route), weighted route
-// (wet floor and cost digits), and charger distances (the returned numbers on every cell).
+// (wet floor with costs), and charger distances (the returned numbers on every cell).
+// Drawn in the Floor Tape order: floor, labels, shelves, costly floor, reads, chargers,
+// reading now, the answer, goal, route, crash, robot.
 import type { Cell, Frame, GridInput, Test, Verdict } from "@movin/engine";
 import { readColors, swatch, type Colors, type View } from "./base.ts";
 
-const cellSize = (t: GridInput, width: number) => {
+const LABEL = 22;  // room for aisle letters and row numbers
+const HAZARD_MIN = 24;
+
+function cellSize(t: GridInput, width: number): number {
   const rows = t.grid.length, cols = t.grid[0]!.length;
-  return Math.max(14, Math.min(48, Math.floor(width / cols), Math.floor(Math.max(240, innerHeight * 0.42) / rows)));
-};
+  const w = width - LABEL, h = Math.max(240, innerHeight * 0.42) - LABEL;
+  return Math.max(14, Math.min(48, Math.floor(w / cols), Math.floor(h / rows)));
+}
+
+function stripes(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string, width: number, pitch: number): void {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.strokeStyle = color; ctx.lineWidth = width;
+  for (let d = -h; d < w + h; d += pitch) { ctx.beginPath(); ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); ctx.stroke(); }
+  ctx.restore();
+}
 
 function drawShelf(ctx: CanvasRenderingContext2D, k: Colors, x: number, y: number, s: number): void {
+  const dense = s < HAZARD_MIN;
+  // Inset 4px, so a read frame (drawn in the 3px margin) sits on the floor, clear of the stripes.
+  const i = dense ? 3 : 4;
   ctx.fillStyle = k.shelf;
-  ctx.fillRect(x + 2, y + 2, s - 4, s - 4);
-  ctx.strokeStyle = k.shelfEdge; ctx.lineWidth = 1;
-  ctx.strokeRect(x + 2.5, y + 2.5, s - 5, s - 5);
-  ctx.beginPath(); ctx.moveTo(x + 4, y + s / 2); ctx.lineTo(x + s - 4, y + s / 2); ctx.stroke();
+  ctx.fillRect(x + i, y + i, s - 2 * i, s - 2 * i);
+  stripes(ctx, x + i, y + i, s - 2 * i, s - 2 * i, k.hazard, dense ? 2 : 4, dense ? 6 : 9);
+  if (!dense) { ctx.fillStyle = k.shelf; ctx.fillRect(x + i + 4, y + i + 4, s - 2 * i - 8, s - 2 * i - 8); }
 }
 
 function drawBolt(ctx: CanvasRenderingContext2D, k: Colors, cx: number, cy: number, s: number): void {
-  ctx.fillStyle = k.charger;
-  ctx.beginPath(); ctx.roundRect(cx - s * 0.36, cy - s * 0.36, s * 0.72, s * 0.72, s * 0.12); ctx.fill();
-  const b = s * 0.22;
-  ctx.fillStyle = k.robotInk;
+  ctx.fillStyle = k.accent;
+  ctx.beginPath(); ctx.roundRect(cx - s * 0.33, cy - s * 0.33, s * 0.66, s * 0.66, 3); ctx.fill();
+  const b = s * 0.2;
+  ctx.fillStyle = k.onAccent;
   ctx.beginPath();
   ctx.moveTo(cx + b * 0.2, cy - b * 1.2); ctx.lineTo(cx - b * 0.7, cy + b * 0.15); ctx.lineTo(cx - b * 0.05, cy + b * 0.15);
   ctx.lineTo(cx - b * 0.25, cy + b * 1.2); ctx.lineTo(cx + b * 0.7, cy - b * 0.2); ctx.lineTo(cx + b * 0.05, cy - b * 0.2);
   ctx.closePath(); ctx.fill();
 }
 
-function drawRobot(ctx: CanvasRenderingContext2D, k: Colors, [r, c]: Cell, s: number): void {
-  const x = c * s + s / 2, y = r * s + s / 2, b = s * 0.36;
+/** The robot: a yellow body with an ink outline, a visor and two eyes. */
+export function drawRobot(ctx: CanvasRenderingContext2D, k: Colors, x: number, y: number, s: number): void {
+  const b = s * 0.36;
+  ctx.fillStyle = k.robot; ctx.strokeStyle = k.onRobot; ctx.lineWidth = Math.max(1.5, s * 0.035);
+  ctx.beginPath(); ctx.roundRect(x - b, y - b, b * 2, b * 2, b * 0.3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = k.onRobot;
+  ctx.beginPath(); ctx.roundRect(x - b * 0.7, y - b * 0.45, b * 1.4, b * 0.7, b * 0.3); ctx.fill();
   ctx.fillStyle = k.robot;
-  ctx.beginPath(); ctx.roundRect(x - b, y - b, b * 2, b * 2, b * 0.45); ctx.fill();
-  ctx.fillStyle = k.robotInk;
-  for (const ex of [-0.38, 0.38]) { ctx.beginPath(); ctx.arc(x + ex * b, y - 0.15 * b, b * 0.16, 0, Math.PI * 2); ctx.fill(); }
+  for (const ex of [-0.3, 0.3]) { ctx.beginPath(); ctx.arc(x + ex * b, y - b * 0.1, b * 0.17, 0, Math.PI * 2); ctx.fill(); }
 }
 
 export const GridView: View = {
@@ -41,94 +60,97 @@ export const GridView: View = {
     const items = [swatch("read", "Read"), swatch("reading", "Reading now"), swatch("shelf", "Shelf")];
     if (t.kind === "weighted_route") items.push(swatch("wet", "Wet floor (cost 5)"));
     if (t.kind === "grid_distances") items.push(swatch("charger", "Charger"));
+    else items.push(swatch("route", "Route"));
     return items.join("");
   },
   size(test, width) {
     const t = test.input as GridInput, s = cellSize(t, width);
-    return [t.grid[0]!.length * s, t.grid.length * s];
+    return [LABEL + t.grid[0]!.length * s, LABEL + t.grid.length * s];
   },
   draw(ctx, test, f: Frame | null, verdict: Verdict | undefined, w) {
     const t = test.input as GridInput, k = readColors(ctx.canvas);
-    const rows = t.grid.length, cols = t.grid[0]!.length, s = w / cols;
+    const rows = t.grid.length, cols = t.grid[0]!.length, s = (w - LABEL) / cols, O = LABEL;
     const weighted = t.kind === "weighted_route";
     const shelf = (v: number) => (weighted ? v < 0 : v === 1);
     const reads = f?.reads[0];
-    const center = (r: number, c: number): [number, number] => [c * s + s / 2, r * s + s / 2];
+    const cx = (c: number) => O + c * s + s / 2, cy = (r: number) => O + r * s + s / 2;
 
-    ctx.fillStyle = k.bg; ctx.fillRect(0, 0, cols * s, rows * s);
+    // Aisle letters over the columns, row numbers beside the rows.
+    ctx.fillStyle = k.muted; ctx.font = `500 ${s < 20 ? 9 : 11}px ${k.monoFont}`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let c = 0; c < cols; c++) ctx.fillText(c < 26 ? String.fromCharCode(65 + c) : String(c), cx(c), O / 2);
+    ctx.textAlign = "right";
+    for (let r = 0; r < rows; r++) ctx.fillText(String(r + 1).padStart(2, "0"), O - 4, cy(r));
+
+    ctx.fillStyle = k.floor; ctx.fillRect(O, O, cols * s, rows * s);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const x = c * s, y = r * s, v = t.grid[r]![c]!, n = reads ? reads[r * cols + c]! : 0;
+      const x = O + c * s, y = O + r * s, v = t.grid[r]![c]!, n = reads ? reads[r * cols + c]! : 0;
       if (shelf(v)) {
         drawShelf(ctx, k, x, y, s);
-        // A read shelf keeps its look and gets a blue frame, so the floor plan stays readable.
-        if (n > 0) { ctx.strokeStyle = k.read; ctx.lineWidth = Math.max(2, s * 0.08); ctx.strokeRect(x + 2, y + 2, s - 4, s - 4); }
-      } else if (n > 0) {
-        ctx.globalAlpha = Math.min(0.85, 0.28 + 0.14 * (n - 1));
-        ctx.fillStyle = k.read; ctx.fillRect(x + 1, y + 1, s - 2, s - 2);
-        ctx.globalAlpha = 1;
-      }
-      // Wet floor and other costs are drawn over the read tint so they stay visible.
-      if (weighted && v > 1) {
-        ctx.strokeStyle = k.wet; ctx.lineWidth = Math.max(1.5, s * 0.05);
-        for (const fy of [0.38, 0.62]) {
-          ctx.beginPath();
-          for (let i = 0; i <= 8; i++) {
-            const px = x + s * (0.15 + 0.7 * i / 8), py = y + s * fy + Math.sin(i / 8 * Math.PI * 2) * s * 0.05;
-            if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
-          }
-          ctx.stroke();
+        // A read shelf keeps its stripes and gets a frame, never a fill.
+        if (n > 0) { ctx.strokeStyle = k.readOnShelf; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, s - 3, s - 3); }
+      } else {
+        if (weighted && v > 1) stripes(ctx, x + 1, y + 1, s - 2, s - 2, k.wet, 1.5, 6);
+        if (n > 0) {
+          ctx.globalAlpha = Math.min(0.85, 0.32 + 0.14 * (n - 1));
+          ctx.fillStyle = k.read; ctx.fillRect(x + 1, y + 1, s - 2, s - 2);
+          ctx.globalAlpha = 1;
         }
-        if (s >= 22) {
-          ctx.fillStyle = k.ink; ctx.font = `600 ${Math.round(s * 0.24)}px system-ui, sans-serif`;
-          ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(String(v), x + 3, y + s - 2);
+        if (weighted && v > 1 && s >= 22) {
+          ctx.fillStyle = k.ink; ctx.font = `700 ${Math.round(s * 0.26)}px ${k.monoFont}`;
+          ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(String(v), x + 4, y + s - 3);
+        }
+        if (n > 1 && s >= 26) {
+          ctx.fillStyle = k.ink; ctx.font = `700 ${Math.round(s * 0.24)}px ${k.monoFont}`;
+          ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillText("×" + n, x + s - 4, y + 3);
         }
       }
-      if (n > 1 && s >= 26) {
-        ctx.fillStyle = k.robotInk; ctx.font = `600 ${Math.round(s * 0.26)}px system-ui, sans-serif`;
-        ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillText("×" + n, x + s - 4, y + 3);
-      }
-      ctx.strokeStyle = k.grid; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+      ctx.strokeStyle = k.floorLine; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
     }
 
-    if (t.kind === "grid_distances") for (const [r, c] of t.chargers) drawBolt(ctx, k, ...center(r, c), s);
-    else {
-      const [gx, gy] = center(t.goal[0], t.goal[1]);
-      ctx.strokeStyle = k.goal; ctx.lineWidth = Math.max(2, s * 0.08);
-      ctx.beginPath(); ctx.arc(gx, gy, s * 0.3, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(gx, gy, s * 0.1, 0, Math.PI * 2); ctx.fillStyle = k.goal; ctx.fill();
-    }
+    if (t.kind === "grid_distances") for (const [r, c] of t.chargers) drawBolt(ctx, k, cx(c), cy(r), s);
 
     if (f?.reading && f.reading.arg === 0) {
       const { i: r, j: c } = f.reading;
-      ctx.strokeStyle = k.reading; ctx.lineWidth = Math.max(2, s * 0.09);
-      ctx.strokeRect(c * s + 2, r * s + 2, s - 4, s - 4);
+      ctx.strokeStyle = k.reading; ctx.lineWidth = 3.5;
+      ctx.strokeRect(O + c * s + 3, O + r * s + 3, s - 6, s - 6);
     }
 
     // The answer, on the final frame: distances written on each cell.
     if (f?.phase === "done" && verdict?.labels) {
-      ctx.font = `700 ${Math.round(s * 0.36)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `700 ${Math.round(s * 0.38)}px ${k.monoFont}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = k.ink;
       verdict.labels.forEach((row, r) => row.forEach((v, c) => {
-        if (v < 0 || shelf(t.grid[r]![c]!) || (t.kind === "grid_distances" && v === 0 && t.chargers.some(([a, b]) => a === r && b === c))) return;
-        ctx.fillStyle = k.ink; ctx.fillText(String(v), ...center(r, c));
+        if (v <= 0 || r >= rows || c >= cols || shelf(t.grid[r]![c]!)) return;
+        ctx.fillText(String(v), cx(c), cy(r) + 1);
       }));
     }
     if (f?.phase === "done" && verdict?.badCell) {
       const [r, c] = verdict.badCell;
-      ctx.strokeStyle = k.crash; ctx.lineWidth = Math.max(3, s * 0.1);
-      ctx.strokeRect(c * s + 2, r * s + 2, s - 4, s - 4);
+      ctx.strokeStyle = k.crash; ctx.lineWidth = 3;
+      ctx.strokeRect(O + c * s + 2, O + r * s + 2, s - 4, s - 4);
+    }
+
+    if (t.kind !== "grid_distances") {
+      ctx.strokeStyle = k.goal; ctx.lineWidth = Math.max(2, s * 0.07);
+      ctx.beginPath(); ctx.arc(cx(t.goal[1]), cy(t.goal[0]), s * 0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = k.goal; ctx.beginPath(); ctx.arc(cx(t.goal[1]), cy(t.goal[0]), s * 0.1, 0, Math.PI * 2); ctx.fill();
     }
 
     if (f?.trail && f.trail.length > 1) {
-      ctx.strokeStyle = k.trail; ctx.lineWidth = Math.max(3, s * 0.14); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = k.route; ctx.lineWidth = Math.max(3, s * 0.14); ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.beginPath();
-      f.trail.forEach(([r, c], i) => { const [x, y] = center(r, c); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      f.trail.forEach(([r, c]: Cell, i: number) => { if (i) ctx.lineTo(cx(c), cy(r)); else ctx.moveTo(cx(c), cy(r)); });
       ctx.stroke();
     }
+    // A crash always draws its X: route and crash are told apart partly by hue.
     if (f?.crash) {
-      const [cx, cy] = center(f.crash[0], f.crash[1]), d = s * 0.28;
+      const X = cx(f.crash[1]), Y = cy(f.crash[0]), d = s * 0.28;
       ctx.strokeStyle = k.crash; ctx.lineWidth = Math.max(3, s * 0.12); ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X - d, Y - d); ctx.lineTo(X + d, Y + d); ctx.moveTo(X + d, Y - d); ctx.lineTo(X - d, Y + d); ctx.stroke();
     }
-    if (t.kind !== "grid_distances") drawRobot(ctx, k, f?.robot ?? t.start, s);
+    if (t.kind !== "grid_distances") {
+      const [rr, rc] = f?.robot ?? t.start;
+      drawRobot(ctx, k, cx(rc), cy(rr), s);
+    }
   }
 };

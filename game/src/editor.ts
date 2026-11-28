@@ -1,10 +1,20 @@
 // The code editor: CodeMirror 6 with Python highlighting, plus two line markers driven by the
 // game: the line running in the current animation frame, and the line an error points at.
 import { python } from "@codemirror/lang-python";
-import { indentUnit } from "@codemirror/language";
+import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { Compartment, EditorState, type Range, StateEffect, StateField, type Extension } from "@codemirror/state";
 import { Decoration, EditorView, keymap } from "@codemirror/view";
+import { tags as t } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
+
+// Python colors from the Floor Tape code tokens, so both shifts work.
+const floorTapeHighlight = HighlightStyle.define([
+  { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword, t.bool, t.null, t.self], color: "var(--code-keyword)" },
+  { tag: [t.number, t.string, t.special(t.string), t.literal], color: "var(--code-number)" },
+  { tag: [t.comment, t.lineComment], color: "var(--code-comment)", fontStyle: "italic" },
+  { tag: [t.function(t.definition(t.variableName)), t.definition(t.className)], color: "var(--ink)", fontWeight: "700" },
+  { tag: [t.variableName, t.propertyName, t.operator, t.punctuation, t.bracket], color: "var(--ink)" }
+]);
 
 type Marks = { running: number | null; error: number | null };
 const setMarks = StateEffect.define<Partial<Marks>>();
@@ -45,6 +55,7 @@ export function createEditor(parent: HTMLElement, code: string, opts: { onChange
     basicSetup,
     readOnly.of([]),
     python(),
+    syntaxHighlighting(floorTapeHighlight),
     indentUnit.of("    "),
     EditorState.tabSize.of(4),
     marksField,

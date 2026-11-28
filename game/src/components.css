@@ -1,0 +1,87 @@
+/* Floor Tape components, copied from the design system (components/bundle.css). Class names are prefixed mb-. */
+
+.mb-root { font-family: var(--font-body); color: var(--ink); background: var(--bg); }
+
+/* Button */
+.mb-btn {
+  font: 700 14px/16px var(--font-display); text-transform: uppercase; letter-spacing: 0.08em;
+  min-height: var(--control-min); padding: 0 18px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line-control); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.mb-btn:hover:not(:disabled) { border-color: var(--ink); }
+.mb-btn:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+.mb-btn:disabled { opacity: 0.45; cursor: default; }
+.mb-btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.mb-btn--danger { background: var(--crash); border-color: var(--crash); color: var(--on-crash); }
+.mb-btn--ghost { background: transparent; border-color: transparent; color: var(--ink-muted); }
+
+/* Puzzle tab */
+.mb-tabs { display: flex; gap: var(--space-2); overflow-x: auto; }
+.mb-tab {
+  flex: none; display: grid; gap: 3px; min-width: 140px; min-height: var(--control-min); text-align: left;
+  padding: 8px 12px 9px; border: 1px solid var(--line-control); border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface); color: var(--ink); cursor: pointer; font-family: var(--font-body);
+}
+.mb-tab:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+.mb-tab[aria-current="true"] { background: var(--raised); box-shadow: inset 0 3px 0 var(--accent); }
+.mb-tab:disabled { opacity: 0.45; cursor: default; }
+.mb-tab__bay { font: 500 12px/12px var(--font-mono); color: var(--ink-muted); }
+.mb-tab__name { font: 700 16px/16px var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+.mb-tab__sub { font: 400 12px/14px var(--font-body); color: var(--ink-muted); display: flex; gap: var(--space-1); align-items: center; }
+
+/* Medal */
+.mb-medal {
+  display: inline-block; font: 700 12px/12px var(--font-display); text-transform: uppercase; letter-spacing: 0.08em;
+  padding: 4px 7px; border-radius: var(--radius-xs); color: var(--on-medal);
+}
+.mb-medal--gold { background: var(--gold); } .mb-medal--silver { background: var(--silver); } .mb-medal--bronze { background: var(--bronze); }
+
+/* Hire signal */
+.mb-signal {
+  display: inline-flex; gap: var(--space-1); align-items: center; font: 700 14px/14px var(--font-display); text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 6px 9px; border-radius: var(--radius-xs); border: 2px solid currentColor; background: var(--surface);
+}
+.mb-signal--good { color: var(--pass); } .mb-signal--mid { color: var(--warn); } .mb-signal--low { color: var(--crash-text); }
+
+/* Verdict */
+.mb-verdict { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.mb-verdict__icon { width: 24px; height: 24px; border-radius: var(--radius-xs); display: grid; place-items: center; font: 800 14px/1 var(--font-body); }
+.mb-verdict--pass .mb-verdict__icon { background: var(--pass); color: var(--on-pass); }
+.mb-verdict--warn .mb-verdict__icon { background: var(--warn); color: var(--on-warn); }
+.mb-verdict--fail .mb-verdict__icon { background: var(--crash); color: var(--on-crash); }
+.mb-verdict__title { display: block; font: 700 18px/22px var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
+.mb-verdict__text { font: 400 14px/20px var(--font-body); color: var(--ink-muted); }
+.mb-reveal { border-radius: var(--radius-sm); background: var(--pass-soft); color: var(--ink); padding: 8px 10px; font: 400 14px/20px var(--font-body); box-shadow: inset 4px 0 0 var(--pass); }
+.mb-reveal b { display: block; font: 700 16px/20px var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* Interview bar */
+.mb-ivbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: 8px 12px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: inset 4px 0 0 var(--accent); }
+.mb-ivbar__title { font: 700 16px/16px var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; }
+.mb-ivbar__clock { font: 700 18px/18px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.mb-ivbar__clock--low { color: var(--crash-text); }
+.mb-ivbar__hint { font: 400 14px/20px var(--font-body); color: var(--ink-muted); flex: 1; }
+
+/* Legend */
+.mb-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); font: 400 12px/14px var(--font-body); color: var(--ink-muted); }
+.mb-legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.mb-legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.mb-legend .read { background: var(--read); opacity: 0.6; }
+.mb-legend .reading { box-shadow: inset 0 0 0 2px var(--reading); }
+.mb-legend .shelf { background: repeating-linear-gradient(45deg, var(--hazard) 0 3px, var(--shelf) 3px 6px); }
+.mb-legend .route { background: var(--route); height: 4px; border-radius: 2px; }
+.mb-legend .wet { background: repeating-linear-gradient(45deg, var(--wet) 0 1.5px, var(--floor) 1.5px 5px); }
+
+/* Floor (SVG classes) */
+.mb-floor { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3); }
+.mb-floor svg { display: block; width: 100%; height: auto; }
+.mb-f-floor { fill: var(--floor); } .mb-f-line { fill: none; stroke: var(--floor-line); }
+.mb-f-shelf { fill: var(--shelf); } .mb-f-hazard { fill: var(--hazard); }
+.mb-f-wet { stroke: var(--wet); } .mb-f-read { fill: var(--read); } .mb-f-readframe { fill: none; stroke: var(--read-on-shelf); stroke-width: 3; }
+.mb-f-reading { fill: none; stroke: var(--reading); stroke-width: 3.5; }
+.mb-f-route { fill: none; stroke: var(--route); stroke-linecap: round; stroke-linejoin: round; }
+.mb-f-crash { fill: none; stroke: var(--crash); stroke-linecap: round; }
+.mb-f-goal { fill: none; stroke: var(--goal); } .mb-f-goal-dot { fill: var(--goal); }
+.mb-f-robot { fill: var(--robot); stroke: var(--on-robot); } .mb-f-robot-ink { fill: var(--on-robot); } .mb-f-robot-eye { fill: var(--robot); }
+.mb-f-charger { fill: var(--accent); } .mb-f-bolt { fill: var(--on-accent); }
+.mb-f-text { fill: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; }
+.mb-f-cost { fill: var(--ink); font-family: var(--font-mono); font-weight: 700; }

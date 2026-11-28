@@ -47,8 +47,9 @@ describe("every puzzle", () => {
   beforeAll(async () => { await open(); await page.evaluate(() => localStorage.clear()); await open(); });
 
   it("lists the puzzles in order, patterns hidden until solved", async () => {
-    const labels = await page.locator("#puzzles button").allTextContents();
-    expect(labels.map(l => l.split("Unsolved")[0])).toEqual(["1. First route", "2. Nearest charger", "3. Wet floors", "4. Job dependencies", "5. Packing a cart"]);
+    expect(await page.locator("#puzzles .mb-tab__bay").allTextContents()).toEqual(["BAY 01", "BAY 02", "BAY 03", "BAY 04", "BAY 05"]);
+    expect(await page.locator("#puzzles .mb-tab__name").allTextContents()).toEqual(["First route", "Nearest charger", "Wet floors", "Job dependencies", "Packing a cart"]);
+    expect(await page.locator("#puzzles .mb-tab__sub").allTextContents()).toEqual(Array(5).fill("Unsolved"));
   });
 
   it.each(IDS.map((id, i) => [id, i] as const))("%s: the reference solution earns gold, and the bar shows the pattern", async (id, i) => {
@@ -120,7 +121,7 @@ describe("interview mode", () => {
     await page.clock.fastForward("05:00");
     const r = await press("#bSubmit");
     expect(r.title).toBe("Solved");
-    expect(await page.textContent("#ivReport .signal")).toBe("Strong hire");
+    expect(await page.textContent("#ivReport .signal-text")).toBe("Strong hire");
     const notes = await page.locator("#ivReport li").allTextContents();
     expect(notes).toContain("Named the approach in the explanation (breadth, queue).");
     expect(notes.at(-1)).toMatch(/^Finished in 5(\.\d)? of 30 minutes\.$/);
@@ -144,7 +145,7 @@ describe("interview mode", () => {
     const notes = await page.locator("#ivReport li").allTextContents();
     expect(notes.at(-1)).toBe("Ran out of time (15 minutes); the code was submitted as it was.");
     // The starter code returns [], which happens to pass "Goal walled off": 1 of 10.
-    expect(await page.textContent("#ivReport .signal")).toBe("Lean no hire");
+    expect(await page.textContent("#ivReport .signal-text")).toBe("Lean no hire");
   });
 
   it("survives a reload mid-interview, and can be left without a report", async () => {

@@ -103,7 +103,9 @@ describe("BFS vertical slice", () => {
   it("fails a route that isn't shortest, and says why", async () => {
     await setCode(solution("wrong-dfs"));
     const r = await press("#bSubmit");
-    expect(r).toMatchObject({ title: "Valid, but not the shortest", cls: "result failed" });
+    // Valid but not the best is a warning (amber, "!"), not a red cross.
+    expect(r).toMatchObject({ title: "Valid, but not the shortest", cls: "result warn" });
+    expect(await page.textContent("#rIcon")).toBe("!");
     expect(r.text).toMatch(/^Your route takes 15 moves\. The shortest takes 13, so yours is 2 longer\./);
     expect(await page.isVisible("#score caption")).toBe(false);
   });

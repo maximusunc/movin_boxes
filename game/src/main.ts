@@ -5,6 +5,17 @@ import {
   buildRequest, buildTimeline, byOrder, evaluate, explain, finishInterview, loadPuzzle, MIN_WORDS, recordRun, startInterview, Supervisor, timeLeft, wordCount,
   type Evaluation, type InterviewReport, type InterviewState, type Medal, type Puzzle, type ScoredMetric, type Test, type TestOutcome, type Verdict
 } from "@movin/engine";
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/barlow-condensed/800.css";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/700.css";
+import "./theme.css";
+import "./components.css";
+import "./styles.css";
 import { createEditor } from "./editor.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { Playback } from "./playback.ts";
@@ -13,6 +24,8 @@ import { store } from "./storage.ts";
 import { Stage, VIEWS } from "./views/index.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const PLAY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>';
 
 /* ---------- puzzles ---------- */
 const files = import.meta.glob("../../puzzles/*/puzzle.json", { eager: true, import: "default" });
@@ -33,8 +46,10 @@ function renderNav(): void {
   PUZZLES.forEach((p, i) => {
     const b = document.createElement("button"), best = bestOf(p);
     b.type = "button";
+    b.className = "mb-tab";
     b.setAttribute("aria-current", String(p === puzzle));
-    b.innerHTML = `<span>${i + 1}. ${esc(p.title)}</span><small>${best ? esc(p.pattern) + (best.medal ? ` · <span class="medal ${best.medal}">${best.medal}</span>` : "") : "Unsolved"}</small>`;
+    const medal = best?.medal ? ` · <span class="medal mb-medal mb-medal--${best.medal}">${best.medal}</span>` : "";
+    b.innerHTML = `<span class="mb-tab__bay">BAY ${String(i + 1).padStart(2, "0")}</span><span class="mb-tab__name">${esc(p.title)}</span><span class="mb-tab__sub">${best ? esc(p.pattern) + medal : "Unsolved"}</span>`;
     b.disabled = !!iv && p !== puzzle;
     b.onclick = () => { if (p !== puzzle && !iv) switchPuzzle(p); };
     $("puzzles").appendChild(b);
@@ -78,7 +93,7 @@ const playback = new Playback((f, tick, playing) => {
   $("phase").textContent = !f ? "Ready" : f.phase === "search" ? "Replaying your reads" : f.phase === "drive" ? "Driving your route" : "Finished";
   const has = playback.length > 1;
   for (const id of ["bPlay", "bBack", "bFwd", "scrub"]) $<HTMLButtonElement>(id).disabled = !has;
-  $("bPlay").textContent = playing ? "⏸" : "▶";
+  $("bPlay").innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
   $("bPlay").setAttribute("aria-label", playing ? "Pause" : "Play");
 });
 $("bPlay").onclick = () => (playback.isPlaying ? playback.pause() : playback.play());
@@ -120,7 +135,7 @@ let running = false, runKind: "run" | "submit" = "run", pyReady = false;
 function syncButtons(): void {
   const bRun = $<HTMLButtonElement>("bRun"), bSubmit = $<HTMLButtonElement>("bSubmit");
   bRun.textContent = running ? "Stop" : "Run";
-  bRun.classList.toggle("stop", running);
+  bRun.classList.toggle("mb-btn--danger", running);
   const explaining = iv?.phase === "explain";
   bRun.disabled = !pyReady || explaining;
   bSubmit.disabled = !pyReady || running || explaining;
@@ -128,7 +143,7 @@ function syncButtons(): void {
   bSubmit.textContent = running && runKind === "submit" ? "Testing…" : "Submit";
 }
 sup.ready.then(
-  () => { pyReady = true; $("pyStatus").textContent = "Python ready"; syncButtons(); },
+  () => { pyReady = true; $("pyStatus").textContent = "Python ready"; $("pyStatus").classList.add("ready"); syncButtons(); },
   err => { $("pyStatus").textContent = "Python didn't load: " + (err instanceof Error ? err.message : err); $("pyStatus").classList.add("failed"); }
 );
 
@@ -186,7 +201,11 @@ function showResult(p: Puzzle, ev: Evaluation, shown: TestOutcome | undefined, s
   showReport(undefined);
   const box = $("result");
   box.hidden = false;
-  box.className = "result " + ev.status;
+  // A run that's valid but not the best gets the warn style (and "!"), not a red cross.
+  const partial = ev.status === "failed" && ev.outcomes.some(o => o.verdict?.code === "not_shortest" || o.verdict?.code === "not_cheapest" || o.verdict?.code === "not_best")
+    && ev.outcomes.every(o => o.status === "pass" || o.status === "fail");
+  box.className = "result " + (partial ? "warn" : ev.status);
+  $("rIcon").textContent = ev.status === "solved" || ev.status === "passed" ? "✓" : partial ? "!" : "✗";
   $("rTitle").textContent = ev.title;
   $("rText").textContent = ev.text;
   editor.markError(ev.setupError?.line ?? ev.outcomes.find(o => o.run.error?.line)?.run.error?.line ?? null);
@@ -206,9 +225,9 @@ function showResult(p: Puzzle, ev: Evaluation, shown: TestOutcome | undefined, s
       const medal: Medal | undefined = k === "distinct" ? undefined : ev.score?.medals[k];
       const th = k === "distinct" ? undefined : p.thresholds?.[k];
       const goal = th && submit ? `gold ≤ ${th.gold.toLocaleString("en-US")}` : "";
-      return `<tr><th scope="row">${METRIC_NAMES[k]}</th><td>${ev.totals![k].toLocaleString("en-US")}</td><td>${medal ? `<span class="medal ${medal}">${medal}</span>` : ""}</td><td class="why">${goal}</td></tr>`;
+      return `<tr><th scope="row">${METRIC_NAMES[k]}</th><td class="n">${ev.totals![k].toLocaleString("en-US")}</td><td>${medal ? `<span class="medal mb-medal mb-medal--${medal}">${medal}</span>` : ""}</td><td class="why">${goal}</td></tr>`;
     }).join("");
-    const head = ev.score ? `<caption class="medal ${ev.score.overall}">Overall: ${ev.score.overall}</caption>`
+    const head = ev.score ? `<caption>Overall: <span class="mb-medal mb-medal--${ev.score.overall}">${ev.score.overall}</span></caption>`
       : submit ? "" : `<caption class="why">This example only. Submit to be scored on every test.</caption>`;
     table.innerHTML = head + rows;
   }
@@ -251,16 +270,18 @@ if (desktop) {
 
 /* ---------- interview mode ---------- */
 const SIGNAL_CLASS: Record<string, string> = { "Strong hire": "good", Hire: "good", "Lean hire": "mid", "Lean no hire": "low", "No hire": "low" };
+const SIGNAL_GLYPH: Record<string, string> = { good: "✓", mid: "~", low: "✗" };
 
 function showReport(r: InterviewReport | undefined): void {
   const box = $("ivReport");
   box.hidden = !r;
   if (!r) return;
-  box.innerHTML = `<div class="signal ${SIGNAL_CLASS[r.signal]}">${esc(r.signal)}</div>
+  const tone = SIGNAL_CLASS[r.signal]!;
+  box.innerHTML = `<span class="signal mb-signal mb-signal--${tone}"><span aria-hidden="true">${SIGNAL_GLYPH[tone]}</span><span class="signal-text">${esc(r.signal)}</span></span>
 <ul>${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
 <div class="why">Your explanation:</div><blockquote>${esc(r.explanation)}</blockquote>
 <div class="why">${r.runs} run${r.runs === 1 ? "" : "s"} before submitting.</div>
-<p><button id="bBackToPractice" class="ghost" type="button">Back to my practice code</button></p>`;
+<p><button id="bBackToPractice" class="mb-btn mb-btn--ghost" type="button">Back to my practice code</button></p>`;
   $("bBackToPractice").onclick = () => {
     reviewing = false;
     editor.setCode(store.get("code." + puzzle.id, puzzle.starter));
@@ -307,7 +328,7 @@ function tickClock(): void {
   const left = timeLeft(iv, Date.now()), total = Math.ceil(left / 1000), m = Math.floor(total / 60), sec = total % 60;
   const clock = $("ivClock");
   clock.textContent = `${m}:${String(sec).padStart(2, "0")} left`;
-  clock.classList.toggle("low", left < 2 * 60000);
+  clock.classList.toggle("mb-ivbar__clock--low", left < 2 * 60000);
   if (left === 0 && !running) void timeUp();
 }
 async function timeUp(): Promise<void> {
