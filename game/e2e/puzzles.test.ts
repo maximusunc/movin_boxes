@@ -1,4 +1,4 @@
-// End-to-end: every puzzle solves in the browser, and interview mode works start to finish.
+// End-to-end: the campaign, every puzzle solving in the browser, settings, and interview mode.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
@@ -7,7 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const ROOT = join(import.meta.dirname, "..");
 const solution = (id: string, name: string) => readFileSync(join(ROOT, "../puzzles", id, "solutions", name + ".py"), "utf8");
-const IDS = ["bfs-01", "bfs-02", "dijkstra-01", "topo-01", "dp-01"];
+const CAMPAIGN = JSON.parse(readFileSync(join(ROOT, "../puzzles/campaign.json"), "utf8")) as { chapters: Array<{ title: string; puzzles: string[] }> };
+const IDS = CAMPAIGN.chapters.flatMap(c => c.puzzles);
 
 let server: PreviewServer, browser: Browser, context: BrowserContext, page: Page;
 const errors: string[] = [];
@@ -16,18 +17,24 @@ beforeAll(async () => {
   server = await preview({ root: ROOT, preview: { port: 0 }, logLevel: "error" });
   browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 });
 afterAll(async () => {
   await browser?.close();
   server?.httpServer.close();
 });
 
-async function open(opts: { clock?: boolean } = {}): Promise<void> {
+/** Opens the game. `save` is written to localStorage first (keys without the "movin." prefix). */
+async function open(opts: { clock?: boolean; save?: Record<string, unknown> } = {}): Promise<void> {
   if (page) await page.close();
   page = await context.newPage();
   if (opts.clock) await page.clock.install();
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(server.resolvedUrls!.local[0]!);
+  if (opts.save) {
+    await page.evaluate(save => { localStorage.clear(); for (const [k, v] of Object.entries(save)) localStorage.setItem("movin." + k, JSON.stringify(v)); }, opts.save);
+    await page.reload();
+  }
   await page.waitForFunction(() => document.getElementById("pyStatus")!.textContent === "Python ready", null, { timeout: 90000 });
 }
 async function setCode(code: string): Promise<void> {
@@ -41,47 +48,98 @@ async function press(button: "#bRun" | "#bSubmit"): Promise<{ title: string; tex
   await page.waitForFunction(() => !document.getElementById("result")!.hidden && document.getElementById("bRun")!.textContent === "Run", null, { timeout: 60000 });
   return page.evaluate(() => ({ title: document.getElementById("rTitle")!.textContent!, text: document.getElementById("rText")!.textContent! }));
 }
-const pick = (i: number) => page.click(`#puzzles button:nth-child(${i + 1})`);
+/** Opens a puzzle from the map. */
+async function pick(id: string): Promise<void> {
+  await page.click("#bMap");
+  await page.click(`#mapChapters [data-puzzle="${id}"]`);
+  await page.waitForFunction(() => !(document.getElementById("mapDialog") as HTMLDialogElement).open);
+}
 
-describe("every puzzle", () => {
-  beforeAll(async () => { await open(); await page.evaluate(() => localStorage.clear()); await open(); });
+describe("the campaign", () => {
+  beforeAll(() => open({ save: {} }));
 
-  it("lists the puzzles in order, patterns hidden until solved", async () => {
-    expect(await page.locator("#puzzles .mb-tab__bay").allTextContents()).toEqual(["BAY 01", "BAY 02", "BAY 03", "BAY 04", "BAY 05"]);
-    expect(await page.locator("#puzzles .mb-tab__name").allTextContents()).toEqual(["First route", "Nearest charger", "Wet floors", "Job dependencies", "Packing a cart"]);
-    expect(await page.locator("#puzzles .mb-tab__sub").allTextContents()).toEqual(Array(5).fill("Unsolved"));
+  it("shows the map on first launch, with only the first chapter open", async () => {
+    expect(await page.evaluate(() => (document.getElementById("mapDialog") as HTMLDialogElement).open)).toBe(true);
+    expect(await page.locator(".map-chapter h3").allTextContents()).toEqual(CAMPAIGN.chapters.map(c => c.title));
+    expect(await page.locator(".map-chapter.locked").count()).toBe(CAMPAIGN.chapters.length - 1);
+    expect(await page.textContent(".map-chapter:nth-child(2) .map-state")).toBe("Locked: solve 1 more in Receiving to open");
+    await page.click("#bCloseMap");
   });
 
-  it.each(IDS.map((id, i) => [id, i] as const))("%s: the reference solution earns gold, and the bar shows the pattern", async (id, i) => {
-    await pick(i);
+  it("starts on the opening puzzle, with the chapter's bays in the bar", async () => {
+    expect(await page.textContent("#chapterName")).toBe("Chapter 1 · Receiving");
+    expect(await page.locator("#puzzles .mb-tab__bay").allTextContents()).toEqual(["BAY 01", "BAY 02"]);
+    expect(await page.getAttribute('#puzzles [data-puzzle="intro-01"]', "aria-current")).toBe("true");
+  });
+
+  it("opens the next chapter after solving half of this one", async () => {
+    await page.selectOption("#speed", "400");
+    await setCode(solution("intro-01", "reference"));
+    const r = await press("#bSubmit");
+    expect(r.title).toBe("Solved");
+    expect(r.text).toMatch(/Chapter 2, Aisles, is now open: see the map\./);
+    await page.click("#bMap");
+    expect(await page.locator(".map-chapter.locked").count()).toBe(CAMPAIGN.chapters.length - 2);
+    expect(await page.textContent('#mapChapters [data-puzzle="intro-01"] .mb-tab__sub')).toMatch(/gold/);
+    await page.click("#bCloseMap");
+  });
+
+  it("copies a progress report and resets progress from settings", async () => {
+    await page.click("#bSettings");
+    await page.click("#bReport");
+    expect(await page.textContent("#reportText")).toMatch(new RegExp(`Solved 1 of ${IDS.length} bays\\.[\\s\\S]*BAY 01 Hello, robot: gold \\(reads \\d+, lines \\d+\\)`));
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Movin Boxes playtest report/);
+    await page.click("#bResetProgress");
+    await page.click("#bResetProgress");
+    expect(await page.evaluate(() => (document.getElementById("settingsDialog") as HTMLDialogElement).open)).toBe(false);
+    await page.click("#bMap");
+    expect(await page.locator(".map-chapter.locked").count()).toBe(CAMPAIGN.chapters.length - 1);
+    await page.click("#bCloseMap");
+  });
+
+  it("switches theme and remembers it", async () => {
+    await page.click("#bSettings");
+    await page.check('input[name="theme"][value="day"]');
+    expect(await page.getAttribute("html", "data-theme")).toBe("day");
+    await page.check('input[name="theme"][value="system"]');
+    expect(await page.getAttribute("html", "data-theme")).toBeNull();
+    await page.click("#bCloseSettings");
+  });
+});
+
+describe("every puzzle", () => {
+  beforeAll(() => open({ save: { seenMap: true, openAll: true } }));
+
+  it.each(IDS)("%s: the reference solution earns gold, and the bar shows the pattern", async id => {
+    await pick(id);
     await page.selectOption("#speed", "400");
     await setCode(solution(id, "reference"));
     const r = await press("#bSubmit");
-    expect(r.title).toBe("Solved");
+    expect(r.title, r.text).toBe("Solved");
     expect(await page.textContent("#score caption")).toBe("Overall: gold");
     expect(await page.textContent("#reveal strong")).toMatch(/^You just used /);
     await page.waitForFunction(() => document.getElementById("phase")!.textContent === "Finished", null, { timeout: 60000 });
-    expect(await page.locator(`#puzzles button:nth-child(${i + 1}) .medal`).textContent()).toBe("gold");
+    expect(await page.locator(`#puzzles [data-puzzle="${id}"] .medal`).textContent()).toBe("gold");
   });
 
   it("keeps each puzzle's code separately", async () => {
-    await pick(0);
+    await pick("bfs-01");
     expect(await page.textContent(".cm-content")).toMatch(/def solve\(grid, start, goal\)/);
-    await pick(3);
+    await pick("topo-01");
     expect(await page.textContent(".cm-content")).toMatch(/def solve\(n, deps\)/);
   });
 
-  it("explains a wrong answer on a non-grid puzzle", async () => {
-    await pick(4);
-    await setCode(solution("dp-01", "wrong-greedy"));
-    expect((await press("#bSubmit")).title).toBe("Fits, but not the most valuable");
+  it("explains a wrong answer on an answer puzzle", async () => {
+    await pick("merge-01");
+    await setCode(solution("merge-01", "wrong-touching"));
+    expect((await press("#bSubmit")).title).toBe("Wrong answer");
   });
 
   it("raised no page errors", () => expect(errors).toEqual([]));
 });
 
 describe("interview mode", () => {
-  beforeAll(async () => { await open({ clock: true }); await pick(0); });
+  beforeAll(async () => { await open({ clock: true, save: { seenMap: true, current: "bfs-01" } }); });
 
   async function start(minutes: 15 | 30 | 45): Promise<void> {
     await page.click("#bInterview");
@@ -97,7 +155,7 @@ describe("interview mode", () => {
     expect(await page.isDisabled("#bRun")).toBe(true);
     expect(await page.isDisabled("#bSubmit")).toBe(true);
     expect(await page.getAttribute(".cm-content", "contenteditable")).toBe("false");
-    expect(await page.isDisabled("#puzzles button:nth-child(2)")).toBe(true);
+    expect(await page.isDisabled("#bMap")).toBe(true);
     await page.fill("#explainText", "Use BFS.");
     expect(await page.isDisabled("#bExplain")).toBe(true);
     await page.fill("#explainText", "I will run a breadth first search with a queue from the start and remember each cell's parent to rebuild the route.");
@@ -133,7 +191,7 @@ describe("interview mode", () => {
 
   it("goes back to the practice code afterwards", async () => {
     await page.click("#bBackToPractice");
-    expect(await page.textContent(".cm-content")).toMatch(/prev = \{start: None\}/);  // the reference from the first suite
+    expect(await page.textContent(".cm-content")).toMatch(/def solve\(grid, start, goal\)/);
   });
 
   it("submits automatically when time runs out", async () => {

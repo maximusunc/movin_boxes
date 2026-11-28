@@ -2,8 +2,8 @@
 // Everything that decides what happened (running, judging, scoring, frames) is in @movin/engine;
 // this file only wires it to the page.
 import {
-  buildRequest, buildTimeline, byOrder, evaluate, explain, finishInterview, loadPuzzle, MIN_WORDS, recordRun, startInterview, Supervisor, timeLeft, wordCount,
-  type Evaluation, type InterviewReport, type InterviewState, type Medal, type Puzzle, type ScoredMetric, type Test, type TestOutcome, type Verdict
+  buildRequest, buildTimeline, byOrder, evaluate, loadCampaign, progress as campaignProgress, explain, finishInterview, loadPuzzle, MIN_WORDS, recordRun, startInterview, Supervisor, timeLeft, wordCount,
+  type Evaluation, type InterviewReport, type Progress, type InterviewState, type Medal, type Puzzle, type ScoredMetric, type Test, type TestOutcome, type Verdict
 } from "@movin/engine";
 import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800.css";
@@ -16,6 +16,7 @@ import "@fontsource/jetbrains-mono/700.css";
 import "./theme.css";
 import "./components.css";
 import "./styles.css";
+import campaignRaw from "../../puzzles/campaign.json";
 import { createEditor } from "./editor.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { Playback } from "./playback.ts";
@@ -29,10 +30,21 @@ const PAUSE_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v
 
 /* ---------- puzzles ---------- */
 const files = import.meta.glob("../../puzzles/*/puzzle.json", { eager: true, import: "default" });
-const PUZZLES: Puzzle[] = Object.values(files).map(loadPuzzle).sort(byOrder);
-interface Best { reads: number; medal?: Medal }
+const CAMPAIGN = loadCampaign(campaignRaw, Object.values(files).map(loadPuzzle).sort(byOrder));
+const PUZZLES: Puzzle[] = CAMPAIGN.order;
+interface Best { reads: number; lines?: number; medal?: Medal }
 const bestOf = (p: Puzzle) => store.get<Best | null>("best." + p.id, null);
-let puzzle: Puzzle = PUZZLES.find(p => p.id === store.get("current", "")) ?? PUZZLES[0]!;
+
+/** Where the player is in the campaign: what's solved and open. "Open every bay" is for playtesting. */
+let openAll = store.get("openAll", false);
+const solvedSet = () => new Set(PUZZLES.filter(p => bestOf(p)).map(p => p.id));
+let prog: Progress = campaignProgress(CAMPAIGN, solvedSet(), openAll);
+const refreshProgress = () => { prog = campaignProgress(CAMPAIGN, solvedSet(), openAll); };
+const statusOf = (p: Puzzle) => prog.puzzles.get(p.id)!;
+const bayCode = (p: Puzzle) => "BAY " + String(statusOf(p).bay).padStart(2, "0");
+
+const saved = PUZZLES.find(p => p.id === store.get("current", ""));
+let puzzle: Puzzle = saved && statusOf(saved).open ? saved : prog.next ?? PUZZLES[0]!;
 
 /* Interview mode: the session lives in storage, so a reload carries on with the clock running. */
 let iv: InterviewState | null = store.get<InterviewState | null>("interview", null);
@@ -41,19 +53,46 @@ if (iv) puzzle = PUZZLES.find(p => p.id === iv!.puzzleId)!;
 /** After an interview, the editor keeps showing the interview's code until you go back to practice. */
 let reviewing = false;
 
+/** A puzzle as a bay card: bay code, title, and the pattern + medal once solved. */
+function bayButton(p: Puzzle): HTMLButtonElement {
+  const b = document.createElement("button"), best = bestOf(p), st = statusOf(p);
+  b.type = "button";
+  b.className = "mb-tab";
+  b.dataset.puzzle = p.id;
+  b.setAttribute("aria-current", String(p === puzzle));
+  const medal = best?.medal ? ` · <span class="medal mb-medal mb-medal--${best.medal}">${best.medal}</span>` : "";
+  const sub = !st.open ? "Locked" : best ? esc(p.pattern) + medal : "Unsolved";
+  b.innerHTML = `<span class="mb-tab__bay">${bayCode(p)}</span><span class="mb-tab__name">${esc(p.title)}</span><span class="mb-tab__sub">${sub}</span>`;
+  b.disabled = !st.open || (!!iv && p !== puzzle);
+  b.onclick = () => { if (p !== puzzle && !iv && statusOf(p).open) { switchPuzzle(p); mapDialog.close(); } };
+  return b;
+}
+
+/** The puzzle bar: the current chapter's bays. */
 function renderNav(): void {
-  $("puzzles").innerHTML = "";
-  PUZZLES.forEach((p, i) => {
-    const b = document.createElement("button"), best = bestOf(p);
-    b.type = "button";
-    b.className = "mb-tab";
-    b.setAttribute("aria-current", String(p === puzzle));
-    const medal = best?.medal ? ` · <span class="medal mb-medal mb-medal--${best.medal}">${best.medal}</span>` : "";
-    b.innerHTML = `<span class="mb-tab__bay">BAY ${String(i + 1).padStart(2, "0")}</span><span class="mb-tab__name">${esc(p.title)}</span><span class="mb-tab__sub">${best ? esc(p.pattern) + medal : "Unsolved"}</span>`;
-    b.disabled = !!iv && p !== puzzle;
-    b.onclick = () => { if (p !== puzzle && !iv) switchPuzzle(p); };
-    $("puzzles").appendChild(b);
-  });
+  const ci = statusOf(puzzle).chapter, ch = prog.chapters[ci]!;
+  $("chapterName").textContent = `Chapter ${ci + 1} · ${ch.chapter.title}`;
+  $("puzzles").replaceChildren(...ch.chapter.puzzles.map(bayButton));
+  $<HTMLButtonElement>("bMap").disabled = !!iv;
+}
+
+/** The warehouse map: every chapter, its progress, and its bays. */
+function renderMap(): void {
+  $("mapChapters").replaceChildren(...prog.chapters.map((cs, i) => {
+    const sec = document.createElement("section");
+    sec.className = "map-chapter" + (cs.open ? "" : " locked");
+    const prev = prog.chapters[i - 1];
+    const state = cs.open ? `${cs.solved} of ${cs.chapter.puzzles.length} solved`
+      : `Locked: solve ${prev!.toOpenNext} more in ${prev!.chapter.title} to open`;
+    sec.innerHTML = `<header><span class="map-num">Chapter ${i + 1}</span><h3>${esc(cs.chapter.title)}</h3><span class="map-state">${state}</span></header><p>${esc(cs.chapter.blurb)}</p>`;
+    const bays = document.createElement("div");
+    bays.className = "map-bays";
+    bays.append(...cs.chapter.puzzles.map(bayButton));
+    sec.append(bays);
+    return sec;
+  }));
+  const solved = PUZZLES.filter(p => bestOf(p)).length;
+  $("mapSummary").textContent = `${solved} of ${PUZZLES.length} bays solved.` + (prog.next ? ` Suggested next: ${bayCode(prog.next)}, ${prog.next.title}.` : solved === PUZZLES.length ? " Every bay is solved." : "");
 }
 
 /* ---------- editor ---------- */
@@ -105,9 +144,9 @@ speed.value = String(store.get("speed", 15));
 playback.speed = +speed.value;
 speed.onchange = () => { playback.speed = +speed.value; store.set("speed", playback.speed); };
 
-function switchPuzzle(p: Puzzle): void {
+function switchPuzzle(p: Puzzle, discardCurrent = false): void {
   if (running) return;
-  store.set(codeKey(), editor.getCode());
+  if (!discardCurrent) store.set(codeKey(), editor.getCode());
   reviewing = false;
   puzzle = p;
   store.set("current", p.id);
@@ -117,7 +156,7 @@ function switchPuzzle(p: Puzzle): void {
   const chip = $("puzzlePattern");
   chip.textContent = p.pattern;
   chip.hidden = !bestOf(p) || !!iv;
-  editor.setCode(store.get(codeKey(), p.starter));
+  editor.setCode(store.get<string | null>(codeKey(), null) ?? p.starter);
   editor.markError(null);
   $("legend").innerHTML = view().legend(p.tests[0]!);
   $("result").hidden = true;
@@ -246,9 +285,12 @@ function showResult(p: Puzzle, ev: Evaluation, shown: TestOutcome | undefined, s
 }
 
 function saveBest(p: Puzzle, ev: Evaluation): void {
-  const prev = bestOf(p);
+  const prev = bestOf(p), wasOpen = prog.chapters.map(c => c.open);
   if (!prev || ev.totals!.reads < prev.reads) store.set("best." + p.id, { ...ev.totals, medal: ev.score?.overall, at: Date.now() });
+  refreshProgress();
   renderNav();
+  const opened = prog.chapters.findIndex((c, i) => c.open && !wasOpen[i]);
+  if (opened >= 0) $("rText").textContent += ` Chapter ${opened + 1}, ${prog.chapters[opened]!.chapter.title}, is now open: see the map.`;
 }
 
 /* ---------- desktop shell (Electron) ---------- */
@@ -378,5 +420,83 @@ $("bLeaveIv").onclick = () => {
   syncInterview();
 };
 
+/* ---------- map and settings ---------- */
+const mapDialog = $<HTMLDialogElement>("mapDialog");
+$("bMap").onclick = () => { renderMap(); mapDialog.showModal(); };
+$("bCloseMap").onclick = () => mapDialog.close();
+
+const settingsDialog = $<HTMLDialogElement>("settingsDialog");
+type Theme = "system" | "night" | "day";
+function applyTheme(t: Theme): void {
+  if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  stage.draw();
+}
+applyTheme(store.get<Theme>("theme", "system"));
+$("bSettings").onclick = () => {
+  (settingsDialog.querySelector(`input[name="theme"][value="${store.get<Theme>("theme", "system")}"]`) as HTMLInputElement).checked = true;
+  $<HTMLInputElement>("openAll").checked = openAll;
+  $("reportText").textContent = "";
+  $("reportBox").hidden = true;
+  settingsDialog.showModal();
+};
+$("bCloseSettings").onclick = () => settingsDialog.close();
+settingsDialog.querySelectorAll<HTMLInputElement>('input[name="theme"]').forEach(r => r.onchange = () => {
+  store.set("theme", r.value);
+  applyTheme(r.value as Theme);
+});
+$<HTMLInputElement>("openAll").onchange = () => {
+  openAll = $<HTMLInputElement>("openAll").checked;
+  store.set("openAll", openAll);
+  refreshProgress();
+  renderNav();
+};
+
+/** A plain-text summary a playtester can paste into feedback. */
+function progressReport(): string {
+  const lines = [`Movin Boxes playtest report, ${new Date().toISOString().slice(0, 10)}`];
+  const solved = PUZZLES.filter(p => bestOf(p));
+  lines.push(`Solved ${solved.length} of ${PUZZLES.length} bays.`);
+  prog.chapters.forEach((cs, i) => {
+    lines.push("", `Chapter ${i + 1}, ${cs.chapter.title}: ${cs.solved} of ${cs.chapter.puzzles.length}${cs.open ? "" : " (locked)"}`);
+    for (const p of cs.chapter.puzzles) {
+      const b = bestOf(p);
+      lines.push(`  ${bayCode(p)} ${p.title}: ${b ? `${b.medal ?? "solved"} (reads ${b.reads}${b.lines !== undefined ? ", lines " + b.lines : ""})` : "not solved"}`);
+    }
+  });
+  const ivs = store.get<InterviewReport[]>("interviews", []);
+  if (ivs.length) {
+    lines.push("", `Mock interviews: ${ivs.length}`);
+    for (const r of ivs.slice(-5)) lines.push(`  ${r.signal} on ${PUZZLES.find(p => p.id === r.puzzleId)?.title ?? r.puzzleId}, ${r.minutesUsed} of ${r.minutes} min${r.endedBy === "time" ? " (ran out of time)" : ""}`);
+  }
+  lines.push("", `Running in: ${desktop ? "desktop app" : "browser"}; ${navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/[\d.]+/)?.[0] ?? "unknown browser"}`);
+  return lines.join("\n");
+}
+$("bReport").onclick = async () => {
+  const text = progressReport();
+  $("reportBox").hidden = false;
+  $("reportText").textContent = text;
+  try { await navigator.clipboard.writeText(text); $("reportStatus").textContent = "Copied. Paste it into your feedback."; }
+  catch { $("reportStatus").textContent = "Couldn't copy automatically: select the text below and copy it."; }
+};
+
+let resetProgressArmed = 0;
+$("bResetProgress").onclick = () => {
+  if (Date.now() - resetProgressArmed > 3000) {
+    resetProgressArmed = Date.now();
+    $("bResetProgress").textContent = "Click again to erase all progress";
+    setTimeout(() => { if (Date.now() - resetProgressArmed >= 3000) $("bResetProgress").textContent = "Reset progress"; }, 3100);
+    return;
+  }
+  resetProgressArmed = 0;
+  $("bResetProgress").textContent = "Reset progress";
+  for (const p of PUZZLES) { store.set("best." + p.id, null); store.set("code." + p.id, null); store.set("iv.code." + p.id, null); }
+  store.set("interviews", []);
+  refreshProgress();
+  settingsDialog.close();
+  reviewing = false;
+  switchPuzzle(prog.next ?? PUZZLES[0]!, true);
+};
+
 switchPuzzle(puzzle);
 syncButtons();
+if (!store.get("seenMap", false) && !iv) { store.set("seenMap", true); renderMap(); mapDialog.showModal(); }

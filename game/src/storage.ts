@@ -9,7 +9,7 @@ export const store: Store = {
   get(key, fallback) {
     try {
       const raw = localStorage.getItem("movin." + key);
-      return raw === null ? fallback : JSON.parse(raw);
+      return raw === null ? fallback : (JSON.parse(raw) ?? fallback);  // a value cleared to null reads as unset
     } catch {
       return fallback;
     }

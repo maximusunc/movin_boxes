@@ -10,11 +10,16 @@
   <header class="top">
     <div class="brand"><img src="./src/assets/robot-mark.svg" alt="" width="28" height="28"><span>Movin Boxes</span></div>
     <div class="puzzle-name"><span id="puzzleTitle"></span><span id="puzzlePattern" class="pattern" hidden></span></div>
+    <button id="bMap" class="mb-btn mb-btn--ghost" type="button">Map</button>
+    <button id="bSettings" class="mb-btn mb-btn--ghost" type="button">Settings</button>
     <span id="steam" class="steam" hidden><span id="steamText"></span><button id="bOverlay" class="mb-btn mb-btn--ghost" type="button" hidden>Steam overlay</button></span>
     <div id="pyStatus" class="py-status" role="status">Loading Python…</div>
   </header>
 
-  <nav id="puzzles" class="puzzles mb-tabs" aria-label="Puzzles"></nav>
+  <div class="chapter-bar">
+    <span id="chapterName" class="chapter-name"></span>
+    <nav id="puzzles" class="puzzles mb-tabs" aria-label="Puzzles in this chapter"></nav>
+  </div>
 
   <div id="ivBar" class="iv-bar mb-ivbar" hidden>
     <span class="mb-ivbar__title">Interview</span>
@@ -96,6 +101,31 @@
       </fieldset>
       <div class="dialog-actions"><button class="mb-btn" value="cancel" type="submit">Cancel</button><button id="bStartIv" value="start" class="mb-btn mb-btn--primary" type="submit">Start interview</button></div>
     </form>
+  </dialog>
+  <dialog id="mapDialog" class="map" aria-labelledby="mapTitle">
+    <header class="map-head">
+      <div><h2 id="mapTitle">Warehouse map</h2><p id="mapSummary"></p></div>
+      <button id="bCloseMap" class="mb-btn" type="button">Close</button>
+    </header>
+    <p class="map-intro">Each chapter is a part of the warehouse with its own kind of job. Every bay in an open chapter is open; solve half of a chapter to open the next.</p>
+    <div id="mapChapters" class="map-chapters"></div>
+  </dialog>
+
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <fieldset>
+      <legend>Theme</legend>
+      <label><input type="radio" name="theme" value="system"> Follow the system</label>
+      <label><input type="radio" name="theme" value="night"> Night shift</label>
+      <label><input type="radio" name="theme" value="day"> Day shift</label>
+    </fieldset>
+    <fieldset>
+      <legend>Playtesting</legend>
+      <label><input type="checkbox" id="openAll"> Open every bay</label>
+      <div class="settings-row"><button id="bReport" class="mb-btn" type="button">Copy progress report</button><span id="reportStatus" class="hint" role="status"></span></div>
+      <div id="reportBox" hidden><pre id="reportText" class="report" tabindex="0"></pre></div>
+    </fieldset>
+    <div class="dialog-actions"><button id="bResetProgress" class="mb-btn mb-btn--danger" type="button">Reset progress</button><button id="bCloseSettings" class="mb-btn mb-btn--primary" type="button">Done</button></div>
   </dialog>
   <script type="module" src="./src/main.ts"></script>
 </body>

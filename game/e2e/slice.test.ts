@@ -32,7 +32,11 @@ async function openGame(fresh = true): Promise<void> {
   page = await context.newPage();
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(url);
-  if (fresh) { await page.evaluate(() => localStorage.clear()); await page.reload(); }
+  if (fresh) {
+    // A known save: the map already seen, on First route (bay 2).
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem("movin.seenMap", "true"); localStorage.setItem("movin.current", JSON.stringify("bfs-01")); });
+    await page.reload();
+  }
   await page.waitForFunction(() => document.getElementById("pyStatus")!.textContent === "Python ready", null, { timeout: 90000 });
 }
 beforeEach(() => { errors.length = 0; });
