@@ -17,3 +17,8 @@ export type { Isolate, SupervisorOptions } from "./runner/supervisor.ts";
 export { JUDGES } from "./judge/index.ts";
 export { judgeShortestPath, pyRepr, shortestMoves } from "./judge/shortest-path.ts";
 export type * from "./judge/types.ts";
+
+export { compareTotals, medalFor, RANKED, score } from "./score/score.ts";
+export type { Medal, Score, ScoredMetric, Totals } from "./score/score.ts";
+export { evaluate } from "./evaluate.ts";
+export type { Evaluation, OutcomeStatus, TestOutcome } from "./evaluate.ts";
