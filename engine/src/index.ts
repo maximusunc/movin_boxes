@@ -3,3 +3,6 @@
 // engine/tsconfig.json leaves out the DOM typings to enforce that.
 
 export const ENGINE_VERSION = "0.1.0";
+
+export { loadPuzzle, parseMap, PuzzleError } from "./puzzle/load.ts";
+export type * from "./puzzle/types.ts";
