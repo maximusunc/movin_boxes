@@ -4,7 +4,8 @@
   "type": "module",
   "description": "UI-free game engine: puzzle loader, Python runner, simulator, judge, scorer",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./harness.py": "./src/runner/harness.py"
   },
   "scripts": {
     "test": "vitest run",
