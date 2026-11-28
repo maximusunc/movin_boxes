@@ -47,7 +47,7 @@ describe("running solutions", () => {
     expect(out.slice(1).every(r => r.events === undefined)).toBe(true);
     const [r, c, line] = out[0]!.events![0]!;
     expect(P.tests[0]!.grid[r]![c]).toBeDefined();
-    expect(line).toBe(18);  // the neighbor check in reference.py
+    expect(line).toBe(22);  // `if grid[nr][nc] == 0:` in reference.py
     expect(out[0]!.metrics.distinct).toBeLessThanOrEqual(out[0]!.metrics.reads);
     expect(out[0]!.metrics.lines).toBeGreaterThan(0);
   });
