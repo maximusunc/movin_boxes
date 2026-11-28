@@ -1,0 +1,45 @@
+{
+  "id": "flood-01",
+  "order": 0,
+  "title": "Pallet stacks",
+  "kind": "answer",
+  "pattern": "flood fill (DFS/BFS on a grid)",
+  "reveal": "You just used a flood fill: start at an unvisited pallet, mark everything it touches, and count how many times you had to start. Interviewers ask this as \"number of islands\".",
+  "keywords": [
+    "flood",
+    "fill",
+    "dfs",
+    "bfs",
+    "visited",
+    "connected",
+    "island",
+    "neighbors",
+    "stack",
+    "queue"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "floor"
+  },
+  "brief": "Pallets that touch side by side form one stack. Pallets that only touch at a corner are separate stacks.\n\n`grid[r][c]` is `1` for a pallet and `0` for empty floor.\n\nWrite `solve(grid)` and return how many separate stacks are on the floor.\n\nEvery `grid[r][c]` you read counts toward your score: a good answer reads each cell once.",
+  "entry": "solve",
+  "params": [
+    "grid"
+  ],
+  "starter": "def solve(grid):\n    rows, cols = len(grid), len(grid[0])\n    seen = set()\n    stacks = 0\n\n    # For each pallet you haven't seen yet: that's a new stack.\n    # Mark it and every pallet connected to it (up, down, left, right).\n\n    return stacks\n",
+  "thresholds": {"reads": {"gold": 400, "silver": 1100}, "lines": {"gold": 3500, "silver": 8000}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Three stacks", "visible": true, "data": {"args": [{"grid": ["##..#", "#...#", "..#..", "....#"]}], "expect": 4}},
+    {"name": "Empty floor", "data": {"args": [{"grid": ["....", "...."]}], "expect": 0}},
+    {"name": "One big stack", "data": {"args": [{"grid": ["###", "###"]}], "expect": 1}},
+    {"name": "Corners only", "data": {"args": [{"grid": ["#.#", ".#.", "#.#"]}], "expect": 5}},
+    {"name": "A ring", "data": {"args": [{"grid": ["#####", "#...#", "#.#.#", "#...#", "#####"]}], "expect": 2}},
+    {"name": "Single pallet", "data": {"args": [{"grid": ["#"]}], "expect": 1}},
+    {"name": "Busy warehouse", "data": {"args": [{"grid": ["#...#....###.#.#", "##....##.#.##.#.", "..#.##.#.#......", "#..#..##.#.###..", "....#...###.#.##", "#..#....#.....##", ".##....#######..", "..#...##.......#", ".#.#..#....##..#", "###.#..#.#.####.", ".#....#.#.#.#.##", "##.#...#....#..."]}], "expect": 29}},
+    {"name": "Long thin rows", "data": {"args": [{"grid": ["#..##.###..#.#.#.######...####", "..###.........#.#....#####.##.", ".##..##..#.##.#.#.##.##.#####.", "#...#.#..##.###.##...###.#...."]}], "expect": 14}}
+  ]
+}

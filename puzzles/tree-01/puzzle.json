@@ -1,0 +1,44 @@
+{
+  "id": "tree-01",
+  "order": 0,
+  "title": "Org chart depth",
+  "kind": "answer",
+  "pattern": "tree recursion (depth-first)",
+  "reveal": "You just used recursion on a tree: a chart's depth is one more than the deeper of its two halves. Interviewers ask this as \"maximum depth of a binary tree\", the warm-up for most tree questions.",
+  "keywords": [
+    "recursion",
+    "recursive",
+    "dfs",
+    "depth-first",
+    "left",
+    "right",
+    "max",
+    "base case",
+    "bfs",
+    "level"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "tree"
+  },
+  "brief": "The warehouse org chart is a binary tree: each person has up to two direct reports.\n\n`root` is the manager at the top. Each node has `node.val` (an employee id), `node.left` and `node.right` (the reports, or `None`).\n\nWrite `solve(root)` and return how many levels the chart has. An empty chart (`root` is `None`) has 0.\n\nEvery `node.val`, `node.left` and `node.right` you read counts toward your score.",
+  "entry": "solve",
+  "params": [
+    "root"
+  ],
+  "starter": "def solve(root):\n    if root is None:\n        return 0\n\n    # The chart under root is one level (root itself)\n    # plus the deeper of the two charts below it.\n\n    return 1\n",
+  "thresholds": {"reads": {"gold": 220, "silver": 400}, "lines": {"gold": 500, "silver": 1500}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Small team", "visible": true, "data": {"args": [{"tree": [3, 9, 20, null, null, 15, 7]}], "expect": 3}},
+    {"name": "Nobody", "data": {"args": [{"tree": []}], "expect": 0}},
+    {"name": "Just the boss", "data": {"args": [{"tree": [1]}], "expect": 1}},
+    {"name": "A long chain", "data": {"args": [{"tree": [1, 2, null, 3, null, 4, null, 5]}], "expect": 5}},
+    {"name": "Lopsided", "data": {"args": [{"tree": [1, null, 2, null, 3, 4]}], "expect": 4}},
+    {"name": "Thirty people", "data": {"args": [{"tree": [108, 113, 119, 106, 126, 123, 103, null, 102, null, null, null, 107, 118, null, null, 122, null, null, 110, 129, null, 120, 101, 124, 116, 114, null, null, null, 128, null, null, 117, null, null, 112, 100, 115, null, null, 111, 125, null, null, 104, null, null, 105, 127, null, null, null, 121, null, null, null, 109]}], "expect": 11}},
+    {"name": "Sixty people, deep", "data": {"args": [{"tree": [157, 129, null, null, 154, 114, 148, 106, 126, null, 141, 110, null, 137, 152, 118, 111, 119, null, null, null, 104, 128, 150, 127, 102, null, 121, 158, null, null, 122, 133, 108, 145, 143, 131, null, 132, null, 146, 101, 139, null, null, null, null, 107, null, null, 125, 155, null, 123, null, null, null, null, 124, null, 138, null, 117, null, null, null, 136, 115, null, 130, 109, 147, null, null, 135, null, null, 112, null, null, 159, 105, null, null, null, null, 134, null, null, null, null, null, 100, null, null, 120, null, null, null, 140, null, null, 151, 149, null, 153, 144, null, null, 142, null, 156, null, null, 103, null, 113, 116]}], "expect": 22}}
+  ]
+}

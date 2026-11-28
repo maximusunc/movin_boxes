@@ -1,0 +1,39 @@
+{
+  "id": "intro-01",
+  "order": 0,
+  "title": "Hello, robot",
+  "kind": "grid_route",
+  "pattern": "walking a list",
+  "reveal": "You just walked a list one step at a time, stopping at the first problem. Most interview answers start here: a loop, a check, an early return.",
+  "keywords": [
+    "loop",
+    "each cell",
+    "one at a time",
+    "step",
+    "check",
+    "shelf"
+  ],
+  "brief": "Welcome to the floor. The robot **S** needs to drive right along its aisle to the goal **G**.\n\n`grid[r][c]` is `0` for open floor and `1` for a shelf. `start` and `goal` are `(row, col)` cells in the same row, with the goal to the right.\n\nWrite `solve(grid, start, goal)` and return the route as a list of cells from `start` to `goal`. If a shelf blocks the aisle, return `[]`.\n\nThe starter code nearly works: fill in the one missing check. Press **Run** to watch it: every `grid[r][c]` your code reads lights up blue, and reads are what you're scored on. Then **Submit** to run the hidden tests.",
+  "entry": "solve",
+  "params": [
+    "grid",
+    "start",
+    "goal"
+  ],
+  "starter": "def solve(grid, start, goal):\n    r, c = start\n    route = [start]\n    while c < goal[1]:\n        c += 1\n        # Check grid[r][c] here: if it's a shelf (1),\n        # the aisle is blocked, so return [].\n        route.append((r, c))\n    return route\n",
+  "thresholds": {"reads": {"gold": 40, "silver": 55}, "lines": {"gold": 200, "silver": 400}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Clear aisle", "visible": true, "map": ["S.....G"]},
+    {"name": "Next door", "map": ["SG"]},
+    {"name": "Long aisle", "map": ["S..............G"]},
+    {"name": "Blocked", "map": ["S..#..G"]},
+    {"name": "Blocked right away", "map": ["S#G"]},
+    {"name": "Shelf behind the robot", "map": ["#.S....G."]},
+    {"name": "Shelf past the goal", "map": ["S...G.#"]},
+    {"name": "Middle aisle", "map": ["#########", "..S...G..", "#########"]}
+  ]
+}

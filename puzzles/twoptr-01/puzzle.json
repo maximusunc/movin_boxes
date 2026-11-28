@@ -1,0 +1,54 @@
+{
+  "id": "twoptr-01",
+  "order": 0,
+  "title": "Pair of parcels",
+  "kind": "answer",
+  "pattern": "two pointers",
+  "reveal": "You just used two pointers. In a sorted list, if the pair is too light move the left pointer right, if too heavy move the right pointer left: each step rules out a whole row of pairs. Interviewers ask this as \"two sum II\" and \"pair with target sum\".",
+  "keywords": [
+    "two pointers",
+    "pointer",
+    "left",
+    "right",
+    "sorted",
+    "both ends",
+    "from each end"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "array",
+    "show": "indices"
+  },
+  "brief": "A courier can take exactly two parcels, and they must weigh exactly `target` together.\n\n`weights` is sorted from lightest to heaviest.\n\nWrite `solve(weights, target)` and return the positions `[i, j]` of the two parcels, with `i < j`. Each test has at most one such pair. Return `[]` if there's none.\n\nEvery `weights[i]` you read counts toward your score. Checking every pair works, but the list is sorted for a reason.",
+  "entry": "solve",
+  "params": [
+    "weights",
+    "target"
+  ],
+  "starter": "def solve(weights, target):\n    i, j = 0, len(weights) - 1\n\n    # Look at the lightest and heaviest parcels left.\n    # Too light together? Try a heavier light one.\n    # Too heavy? Try a lighter heavy one.\n\n    return []\n",
+  "thresholds": {
+    "reads": {
+      "gold": 140,
+      "silver": 300
+    },
+    "lines": {
+      "gold": 1000,
+      "silver": 2500
+    }
+  },
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Morning pickup", "visible": true, "data": {"args": [{"list": [2, 5, 7, 11, 16, 20]}, {"value": 23}], "expect": [2, 4]}},
+    {"name": "First and last", "data": {"args": [{"list": [1, 4, 6, 9]}, {"value": 10}], "expect": [0, 3]}},
+    {"name": "Neighbors", "data": {"args": [{"list": [3, 8, 10, 15]}, {"value": 18}], "expect": [0, 3]}},
+    {"name": "No pair", "data": {"args": [{"list": [1, 2, 4, 8, 16]}, {"value": 7}], "expect": []}},
+    {"name": "Same parcel twice doesn't count", "data": {"args": [{"list": [3, 5, 8, 12]}, {"value": 10}], "expect": []}},
+    {"name": "Only one parcel", "data": {"args": [{"list": [9]}, {"value": 9}], "expect": []}},
+    {"name": "Forty parcels", "data": {"args": [{"list": [3, 4, 8, 9, 12, 14, 20, 22, 23, 25, 28, 29, 31, 34, 35, 36, 38, 39, 40, 44, 47, 48, 50, 51, 52, 62, 65, 67, 69, 71, 78, 81, 83, 93, 96, 98, 103, 107, 112, 117]}, {"value": 178}], "expect": [29, 37]}},
+    {"name": "Sixty parcels", "data": {"args": [{"list": [1, 6, 8, 9, 11, 12, 13, 19, 21, 23, 24, 25, 26, 30, 32, 34, 36, 37, 38, 39, 40, 42, 44, 46, 49, 53, 55, 56, 57, 58, 60, 61, 66, 67, 69, 70, 71, 74, 76, 77, 79, 81, 83, 86, 91, 93, 94, 97, 98, 101, 105, 106, 107, 108, 111, 112, 113, 114, 116, 117]}, {"value": 12}], "expect": [0, 4]}},
+    {"name": "Twenty-five parcels, no pair", "data": {"args": [{"list": [3, 4, 6, 10, 11, 16, 20, 23, 37, 38, 42, 43, 46, 53, 59, 80, 84, 87, 88, 90, 95, 100, 104, 106, 109]}, {"value": 77}], "expect": []}}
+  ]
+}
