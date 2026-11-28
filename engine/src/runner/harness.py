@@ -89,14 +89,17 @@ def _warn(msg):
         R.warnings.append(msg)
 
 
-# ---------------------------------------------------------------- instrumented grid
+# ---------------------------------------------------------------- instrumented inputs
+# Reads of these objects are what the game counts and animates. Each read is recorded as
+# [arg, i, j, line]: which argument, the row (or list index), the column (-1 for lists), and
+# the player's current source line.
 
-def _read(r, c, val):
+def _read(arg, i, j, val):
     R.reads += 1
-    R.cells.add((r, c))
+    R.cells.add((arg, i, j))
     if R.trace:
         if len(R.events) < R.max_events:
-            R.events.append([r, c, R.line])
+            R.events.append([arg, i, j, R.line])
         else:
             R.truncated = True
     return val
@@ -113,12 +116,23 @@ def _index(i, n, what):
     return i
 
 
+def _frozen(x):
+    """Lists inside inputs become tuples, so inputs can't be changed in place."""
+    if isinstance(x, list):
+        return tuple(_frozen(v) for v in x)
+    return x
+
+
+_READ_ONLY = "this input is read-only; copy it if you need to change it"
+
+
 class Row:
     """One row of the floor. Reading row[c] counts as one read of cell (r, c)."""
 
-    __slots__ = ("_r", "_d")
+    __slots__ = ("_a", "_r", "_d")
 
-    def __init__(self, r, data):
+    def __init__(self, arg, r, data):
+        self._a = arg
         self._r = r
         self._d = tuple(data)
 
@@ -127,13 +141,13 @@ class Row:
 
     def __getitem__(self, c):
         if isinstance(c, slice):
-            return [_read(self._r, i, self._d[i]) for i in range(*c.indices(len(self._d)))]
+            return [_read(self._a, self._r, i, self._d[i]) for i in range(*c.indices(len(self._d)))]
         c = _index(c, len(self._d), "column")
-        return _read(self._r, c, self._d[c])
+        return _read(self._a, self._r, c, self._d[c])
 
     def __iter__(self):
         for c in range(len(self._d)):
-            yield _read(self._r, c, self._d[c])
+            yield _read(self._a, self._r, c, self._d[c])
 
     def __contains__(self, val):
         return any(v == val for v in self)
@@ -151,12 +165,12 @@ class Row:
 
 
 class Grid:
-    """The warehouse floor. grid[r][c] is 0 for open floor and 1 for a shelf."""
+    """The warehouse floor. Reading grid[r][c] counts as one read of that cell."""
 
     __slots__ = ("_rows",)
 
-    def __init__(self, rows):
-        self._rows = tuple(Row(r, row) for r, row in enumerate(rows))
+    def __init__(self, arg, rows):
+        self._rows = tuple(Row(arg, r, row) for r, row in enumerate(rows))
 
     def __len__(self):
         return len(self._rows)
@@ -176,6 +190,51 @@ class Grid:
 
     def __repr__(self):
         return "\n".join(repr(row) for row in self._rows)
+
+
+class List:
+    """A read-only list input. Reading items[i] (or iterating) counts as one read per item."""
+
+    __slots__ = ("_a", "_d")
+
+    def __init__(self, arg, items):
+        self._a = arg
+        self._d = tuple(_frozen(v) for v in items)
+
+    def __len__(self):
+        return len(self._d)
+
+    def __getitem__(self, i):
+        n = len(self._d)
+        if isinstance(i, slice):
+            return [_read(self._a, k, -1, self._d[k]) for k in range(*i.indices(n))]
+        if isinstance(i, bool) or not isinstance(i, int):
+            raise TypeError("list indices must be integers or slices, not " + type(i).__name__)
+        if i < -n or i >= n:
+            raise IndexError("list index " + str(i) + " out of range (0.." + str(n - 1) + ")")
+        k = i + n if i < 0 else i
+        return _read(self._a, k, -1, self._d[k])
+
+    def __iter__(self):
+        for k in range(len(self._d)):
+            yield _read(self._a, k, -1, self._d[k])
+
+    def __contains__(self, val):
+        return any(v == val for v in self)
+
+    def __setitem__(self, i, val):
+        raise TypeError(_READ_ONLY)
+
+    def __delitem__(self, i):
+        raise TypeError(_READ_ONLY)
+
+    def __eq__(self, other):
+        return list(self) == list(other)
+
+    __hash__ = None
+
+    def __repr__(self):
+        return repr(list(self))
 
 
 # ---------------------------------------------------------------- sandbox guard rails
@@ -253,6 +312,8 @@ def _jsonify(x, depth=0):
         return {"__set": [_jsonify(v, depth + 1) for v in list(x)[:10000]]}
     if isinstance(x, (Grid, Row)):
         return {"__repr": "the grid itself"}
+    if isinstance(x, List):
+        return {"__repr": "the input list itself"}
     try:
         if type(x).__name__ == "deque":
             return [_jsonify(v, depth + 1) for v in list(x)[:100000]]
@@ -300,12 +361,16 @@ class _Stdout:
         return t + ("\n[output cut off]" if self.size > STDOUT_CAP else "")
 
 
-def _make_arg(spec):
+def _make_arg(spec, index):
     kind = spec["kind"]
     if kind == "grid":
-        return Grid(spec["rows"])
+        return Grid(index, spec["rows"])
+    if kind == "list":
+        return List(index, spec["items"])
     if kind == "cell":
         return (spec["at"][0], spec["at"][1])
+    if kind == "cells":
+        return [(c[0], c[1]) for c in spec["at"]]
     if kind == "value":
         return spec["value"]
     raise ValueError("unknown argument kind " + repr(kind))
@@ -324,7 +389,7 @@ def _run_test(fn, test, req, index):
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout = sys.stderr = out
     try:
-        args = [_make_arg(a) for a in test["args"]]
+        args = [_make_arg(a, i) for i, a in enumerate(test["args"])]
         _monitor(True)
         try:
             ret = fn(*args)

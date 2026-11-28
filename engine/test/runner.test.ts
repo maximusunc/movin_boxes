@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { buildRequest, type GridTest, type HarnessResult, type RunRequest, type Runtime, type TestRun } from "../src/index.ts";
+import { buildRequest, type HarnessResult, type RouteInput, type RunRequest, type Runtime, type TestRun } from "../src/index.ts";
 import { nodeRuntime } from "./support/node-runtime.ts";
 import { puzzle, solution } from "./support/puzzles.ts";
 
@@ -19,7 +19,7 @@ const tests = (res: HarnessResult): TestRun[] => {
 const first = (code: string, lines?: number): TestRun => tests(rt.run(req(code, "visible", lines)))[0]!;
 const wrap = (body: string) => "def solve(grid, start, goal):\n" + body.split("\n").map(l => "    " + l).join("\n") + "\n";
 
-function shortest(t: GridTest): number {
+function shortest(t: RouteInput): number {
   const R = t.grid.length, C = t.grid[0]!.length, d = new Map([[t.start.join(), 0]]), q = [t.start];
   while (q.length) {
     const [r, c] = q.shift()!;
@@ -36,7 +36,7 @@ describe("running solutions", () => {
     expect(out).toHaveLength(P.tests.length);
     out.forEach((r, i) => {
       expect(r.ok, r.error?.message).toBe(true);
-      const d = shortest(P.tests[i]!), path = r.ret as number[][];
+      const d = shortest(P.tests[i]!.input as RouteInput), path = r.ret as number[][];
       expect(path.length).toBe(d < 0 ? 0 : d + 1);
     });
   });
@@ -45,8 +45,9 @@ describe("running solutions", () => {
     const out = tests(rt.run(req(solution("bfs-01", "reference"), "all")));
     expect(out[0]!.events!.length).toBe(out[0]!.metrics.reads);
     expect(out.slice(1).every(r => r.events === undefined)).toBe(true);
-    const [r, c, line] = out[0]!.events![0]!;
-    expect(P.tests[0]!.grid[r]![c]).toBeDefined();
+    const [arg, r, c, line] = out[0]!.events![0]!;
+    expect(arg).toBe(0);
+    expect((P.tests[0]!.input as RouteInput).grid[r]![c]).toBeDefined();
     expect(line).toBe(22);  // `if grid[nr][nc] == 0:` in reference.py
     expect(out[0]!.metrics.distinct).toBeLessThanOrEqual(out[0]!.metrics.reads);
     expect(out[0]!.metrics.lines).toBeGreaterThan(0);
@@ -71,6 +72,36 @@ describe("running solutions", () => {
     expect(first(wrap("return {(1, 2)}")).ret).toEqual({ __set: [[1, 2]] });
     expect(first(wrap("return 2 ** 80")).ret).toEqual({ __int: String(2n ** 80n) });
     expect(first(wrap("return float('inf')")).ret).toEqual({ __float: "inf" });
+  });
+});
+
+describe("tracked lists", () => {
+  const listReq = (body: string): TestRun => {
+    const r: RunRequest = {
+      code: "def solve(n, deps):\n" + body.split("\n").map(l => "    " + l).join("\n") + "\n",
+      entry: "solve", params: ["n", "deps"], trace: [0], limits: { lines: 10000 }, seed: 1,
+      tests: [{ args: [{ kind: "value", value: 3 }, { kind: "list", items: [[0, 1], [1, 2]] }] }]
+    };
+    return tests(rt.run(r))[0]!;
+  };
+
+  it("counts each item read with its argument index", () => {
+    const r = listReq("a = deps[0]\nfor x in deps:\n    pass\nreturn [len(deps), a]");
+    expect(r.ret).toEqual([2, [0, 1]]);
+    expect(r.metrics.reads).toBe(3);
+    expect(r.metrics.distinct).toBe(2);
+    expect(r.events).toEqual([[1, 0, -1, 2], [1, 0, -1, 3], [1, 1, -1, 3]]);
+  });
+
+  it("hands out tuples and stays read-only", () => {
+    expect(listReq("return type(deps[0]).__name__ if False else str(deps[1])").ret).toBe("(1, 2)");
+    expect(listReq("deps[0] = (5, 5)\nreturn []").error?.message).toMatch(/read-only/);
+    expect(listReq("deps.append(1)\nreturn []").error?.type).toBe("AttributeError");
+  });
+
+  it("supports negative indices and slices like a list", () => {
+    expect(listReq("return [deps[-1], deps[0:1]]").ret).toEqual([[1, 2], [[0, 1]]]);
+    expect(listReq("return deps[5]").error?.message).toMatch(/out of range/);
   });
 });
 

@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { judgeShortestPath, parseMap, type Cell, type GridTest } from "../src/index.ts";
+import { GridRoute, type Cell, type RouteInput } from "../src/index.ts";
+import { make } from "./support/make.ts";
 
-const floor = (map: string[]): GridTest => {
-  const m = parseMap(map);
-  return { name: "t", visible: true, grid: m.grid, start: m.start!, goal: m.goal! };
-};
+const floor = (map: string[]): RouteInput => make<RouteInput>("grid_route", { map }).input;
+const judgeShortestPath = (t: RouteInput, ret: unknown) => GridRoute.judge(t, ret);
 // S . .
 // # # .
 // G . .
@@ -12,7 +11,7 @@ const T = floor(["S..", "##.", "G.."]);
 const best: Cell[] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]];
 const judge = (ret: unknown) => judgeShortestPath(T, ret);
 
-describe("shortest_path judge", () => {
+describe("grid_route judge", () => {
   it("passes a shortest route", () => {
     expect(judge(best)).toMatchObject({ pass: true, code: "pass", moves: 6, shortest: 6, validMoves: 6 });
   });
@@ -64,7 +63,7 @@ describe("shortest_path judge", () => {
   });
 
   it("passes a one-cell route when the robot starts on the goal", () => {
-    const t: GridTest = { ...T, goal: [0, 0] };
+    const t: RouteInput = { ...T, goal: [0, 0] };
     expect(judgeShortestPath(t, [[0, 0]])).toMatchObject({ pass: true, moves: 0, shortest: 0 });
   });
 

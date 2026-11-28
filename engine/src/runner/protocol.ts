@@ -3,9 +3,12 @@
 
 import type { Cell } from "../puzzle/types.ts";
 
+/** One argument passed to the player's function. grid and list are read-tracked. */
 export type RunArg =
   | { kind: "grid"; rows: number[][] }
+  | { kind: "list"; items: unknown[] }
   | { kind: "cell"; at: Cell }
+  | { kind: "cells"; at: Cell[] }
   | { kind: "value"; value: unknown };
 
 export interface RunTest {
@@ -26,8 +29,11 @@ export interface RunRequest {
   maxEvents?: number;
 }
 
-/** A read of grid cell (row, col) while the player's code was on `line`. */
-export type ReadEvent = [row: number, col: number, line: number];
+/**
+ * One read of a tracked input while the player's code was on `line`: argument `arg`, at
+ * (row, col) for a grid or index `i` (and j = -1) for a list.
+ */
+export type ReadEvent = [arg: number, i: number, j: number, line: number];
 
 export interface PlayerError {
   type: string;
@@ -39,9 +45,9 @@ export interface PlayerError {
 }
 
 export interface Metrics {
-  /** Every grid read, including repeats. */
+  /** Every read of a tracked input, including repeats. */
   reads: number;
-  /** Distinct cells read. */
+  /** Distinct cells or items read. */
   distinct: number;
   /** Lines of player code executed. */
   lines: number;

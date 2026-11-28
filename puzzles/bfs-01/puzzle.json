@@ -1,14 +1,15 @@
 {
   "id": "bfs-01",
+  "order": 1,
   "title": "First route",
+  "kind": "grid_route",
   "pattern": "BFS",
   "reveal": "You just used breadth-first search. Exploring cells in order of distance guarantees the first time you reach the goal is along a shortest route. Interviewers ask this as \"shortest path in a grid\" or \"minimum steps\".",
   "brief": "The robot needs to reach the goal **G** in as few moves as possible.\n\n`grid[r][c]` is `0` for open floor and `1` for a shelf. The robot moves up, down, left or right, one cell at a time.\n\nWrite `solve(grid, start, goal)` and return the shortest route as a list of `(row, col)` cells, including `start` and `goal`. Return `[]` if the goal can't be reached.\n\nEvery `grid[r][c]` you read lights up and counts toward your score, so read only what you need.",
+  "keywords": ["bfs", "breadth", "queue", "level", "layer"],
   "entry": "solve",
   "params": ["grid", "start", "goal"],
   "starter": "from collections import deque\n\n\ndef solve(grid, start, goal):\n    rows, cols = len(grid), len(grid[0])\n    queue = deque([start])\n    visited = {start}\n\n    # Your BFS here.\n    # grid[r][c] == 1 means a shelf.\n    # Return the route as a list of (row, col) cells,\n    # from start to goal. Return [] if unreachable.\n\n    return []\n",
-  "judge": "shortest_path",
-  "rules": { "moves": 4 },
   "limits": { "lines": 200000, "seconds": 5 },
   "thresholds": { "reads": { "gold": 580, "silver": 800 }, "lines": { "gold": 10000, "silver": 20000 } },
   "tests": [

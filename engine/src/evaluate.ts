@@ -1,16 +1,16 @@
 // Turns a raw run result into what the game shows: a verdict per test, overall status, and a
 // score for a solved submission. Pure function of (puzzle, tests, result).
 
-import { JUDGES } from "./judge/index.ts";
-import type { Verdict } from "./judge/types.ts";
-import type { GridTest, Puzzle } from "./puzzle/types.ts";
+import { kindOf } from "./kinds/index.ts";
+import type { Verdict } from "./kinds/types.ts";
+import type { Puzzle, Test } from "./puzzle/types.ts";
 import type { PlayerError, RunResult, TestRun } from "./runner/protocol.ts";
 import { score, type Score, type Totals } from "./score/score.ts";
 
 export type OutcomeStatus = "pass" | "fail" | "error" | "stopped";
 
 export interface TestOutcome {
-  test: GridTest;
+  test: Test;
   status: OutcomeStatus;
   title: string;
   text: string;
@@ -40,7 +40,7 @@ export interface Evaluation {
 
 const where = (e: PlayerError) => (e.line ? `Line ${e.line}: ` : "");
 
-function outcome(puzzle: Puzzle, test: GridTest, run: TestRun): TestOutcome {
+function outcome(puzzle: Puzzle, test: Test, run: TestRun): TestOutcome {
   if (run.stopped === "lines")
     return { test, run, status: "stopped", title: "Ran out of steps", text: `Your code ran ${puzzle.limits.lines.toLocaleString("en-US")} lines without finishing. Check for a loop that never ends, or a much slower approach than this needs.` };
   if (run.stopped === "time")
@@ -49,11 +49,11 @@ function outcome(puzzle: Puzzle, test: GridTest, run: TestRun): TestOutcome {
     const e = run.error ?? { type: "Error", message: "Something went wrong.", traceback: "" };
     return { test, run, status: "error", title: `Your code raised ${e.type}`, text: where(e) + e.message };
   }
-  const verdict = JUDGES[puzzle.judge](test, run.ret);
+  const verdict = kindOf(test.input).judge(test.input, run.ret);
   return { test, run, verdict, status: verdict.pass ? "pass" : "fail", title: verdict.title, text: verdict.text };
 }
 
-export function evaluate(puzzle: Puzzle, tests: GridTest[], result: RunResult, opts: { submit: boolean }): Evaluation {
+export function evaluate(puzzle: Puzzle, tests: Test[], result: RunResult, opts: { submit: boolean }): Evaluation {
   const empty = { outcomes: [], passed: 0, total: tests.length };
   if (result.kind === "timeout")
     return { ...empty, status: "aborted", title: "Ran out of time", text: `Your code was stopped after ${result.seconds} seconds. A single operation may be doing far too much work.` };

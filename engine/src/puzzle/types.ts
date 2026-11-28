@@ -1,26 +1,21 @@
-// Puzzle data model. Puzzles are JSON files under puzzles/<id>/puzzle.json; loadPuzzle() checks
-// the raw JSON and turns each ASCII map into a grid.
+// Puzzle data model. Puzzles are JSON files under puzzles/<id>/puzzle.json. loadPuzzle() checks
+// the raw JSON and turns each test into a typed input for the puzzle's kind.
 
 export type Cell = readonly [row: number, col: number];
 
-/** Which judge checks the player's return value. Each judge is a plugin in engine/src/judge/. */
-export type JudgeKind = "shortest_path";
+/** What a puzzle asks for. Each kind is a module in engine/src/kinds/. */
+export type PuzzleKind = "grid_route" | "grid_distances" | "weighted_route" | "job_order" | "cart";
 
-export interface GridRules {
-  /** Allowed moves: 4 = up/down/left/right. */
-  moves: 4;
-}
-
-/** One test case as written in the file. */
+/** One test case as written in the file. Grid kinds use `map`; the others use `data`. */
 export interface RawTest {
   name: string;
-  /** Shown before you submit and traced for the animation. Others are hidden tests. */
+  /** Shown before you submit and traced for the animation. The others are hidden tests. */
   visible?: boolean;
-  /** Rows of the floor: "." open, "#" shelf, "S" robot start, "G" goal. */
-  map: string[];
+  map?: string[];
   /** Overrides for cases a map can't draw, such as start and goal on the same cell. */
   start?: [number, number];
   goal?: [number, number];
+  data?: Record<string, unknown>;
 }
 
 export interface Medals {
@@ -44,10 +39,15 @@ export interface Limits {
 
 export interface RawPuzzle {
   id: string;
+  /** Position in the puzzle list. */
+  order: number;
   title: string;
+  kind: PuzzleKind;
   /** The interview pattern, revealed after a solve. */
   pattern: string;
   reveal: string;
+  /** Words that suggest the player named the right approach, for interview mode (lower case). */
+  keywords?: string[];
   /** Brief shown to the player, in Markdown. */
   brief: string;
   /** Name of the function the player writes. */
@@ -55,22 +55,29 @@ export interface RawPuzzle {
   /** Its parameters, shown in the brief and the starter code. */
   params: string[];
   starter: string;
-  judge: JudgeKind;
-  rules: GridRules;
   limits: Limits;
   thresholds?: Thresholds;
   tests: RawTest[];
 }
 
-/** A test after its map has been parsed. Grid values: 0 open, 1 shelf. */
-export interface GridTest {
+/** Grid inputs: 0 open / 1 shelf, except weighted_route, where values are costs and -1 is a shelf. */
+export interface RouteInput { kind: "grid_route"; grid: number[][]; start: Cell; goal: Cell }
+export interface DistancesInput { kind: "grid_distances"; grid: number[][]; chargers: Cell[] }
+export interface WeightedInput { kind: "weighted_route"; grid: number[][]; start: Cell; goal: Cell }
+/** Jobs are 0..jobs-1; each dependency [a, b] means job a must finish before job b starts. */
+export interface OrderInput { kind: "job_order"; jobs: number; deps: Array<[number, number]> }
+/** Items are [weight, value]. */
+export interface CartInput { kind: "cart"; items: Array<[number, number]>; capacity: number }
+
+export type Input = RouteInput | DistancesInput | WeightedInput | OrderInput | CartInput;
+export type GridInput = RouteInput | DistancesInput | WeightedInput;
+
+export interface Test<I extends Input = Input> {
   name: string;
   visible: boolean;
-  grid: number[][];
-  start: Cell;
-  goal: Cell;
+  input: I;
 }
 
 export interface Puzzle extends Omit<RawPuzzle, "tests"> {
-  tests: GridTest[];
+  tests: Test[];
 }
