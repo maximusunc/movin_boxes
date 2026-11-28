@@ -4,9 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Movin Boxes</title>
+  <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
-  <main id="app"></main>
+  <header class="top">
+    <div class="brand">Movin Boxes</div>
+    <div class="puzzle-name"><span id="puzzleTitle"></span><span id="puzzlePattern" class="pattern" hidden></span></div>
+    <div id="pyStatus" class="py-status" role="status">Loading Python…</div>
+  </header>
+
+  <main class="layout">
+    <section class="left" aria-label="Job and code">
+      <article id="brief" class="brief"></article>
+      <div class="editor-head">
+        <span class="fname">solve.py</span>
+        <button id="bReset" class="ghost" type="button">Reset code</button>
+      </div>
+      <div id="editor" class="editor"></div>
+      <div class="actions">
+        <button id="bRun" type="button" disabled>Run</button>
+        <button id="bSubmit" class="primary" type="button" disabled>Submit</button>
+        <span class="hint">Run tries the example floor. Submit runs every test and scores you. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs.</span>
+      </div>
+    </section>
+
+    <section class="right" aria-label="Warehouse">
+      <div class="floor-head">
+        <span id="testName" class="test-name"></span>
+        <span id="phase" class="phase">Ready</span>
+      </div>
+      <div id="floorWrap" class="floor-wrap"><canvas id="floor" role="img" aria-label="Warehouse floor"></canvas></div>
+      <div class="transport">
+        <button id="bPlay" type="button" aria-label="Play" disabled>▶</button>
+        <button id="bBack" type="button" aria-label="Step back" disabled>⏮</button>
+        <button id="bFwd" type="button" aria-label="Step forward" disabled>⏭</button>
+        <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Animation position" disabled>
+        <label class="speed">Speed
+          <select id="speed">
+            <option value="4">Slow</option>
+            <option value="15" selected>Normal</option>
+            <option value="60">Fast</option>
+            <option value="400">Very fast</option>
+          </select>
+        </label>
+      </div>
+      <div class="live-stats" aria-live="off">
+        <span>Reads <b id="sReads">0</b></span>
+        <span>Line <b id="sLine">–</b></span>
+        <span class="legend"><i class="sw read"></i>Read <i class="sw reading"></i>Reading now <i class="sw shelf"></i>Shelf</span>
+      </div>
+
+      <section id="result" class="result" aria-live="polite" hidden>
+        <h2 id="rTitle"></h2>
+        <p id="rText"></p>
+        <div id="reveal" class="reveal" hidden></div>
+        <table id="score" class="score" hidden></table>
+        <ul id="tests" class="tests"></ul>
+        <pre id="stdout" class="stdout" hidden></pre>
+      </section>
+    </section>
+  </main>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>
