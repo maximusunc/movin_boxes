@@ -61,6 +61,44 @@ describe("Supervisor control flow", () => {
     expect((await sup.run(request(""), 1)).kind).toBe("done");
   });
 
+  it("stops on request, interrupting first", async () => {
+    const { sup, log } = make(["interruptible"]);
+    const run = sup.run(request(""), 10);
+    await new Promise(r => setTimeout(r, 10));
+    sup.stop();
+    expect(await run).toEqual({ kind: "stopped" });
+    expect(log).toEqual(["run #0", "interrupt #0"]);
+  });
+
+  it("replaces the isolate when a stop request is ignored", async () => {
+    const { sup, log } = make(["hang", "ok", "ok"]);
+    const run = sup.run(request(""), 10);
+    await new Promise(r => setTimeout(r, 10));
+    sup.stop();
+    expect(await run).toEqual({ kind: "stopped" });
+    expect(log).toContain("terminate #0");
+    expect((await sup.run(request(""), 1)).kind).toBe("done");
+  });
+
+  it("ignores stop when nothing is running", () => {
+    const { sup } = make(["ok"]);
+    expect(() => sup.stop()).not.toThrow();
+  });
+
+  it("creates the spare only after the first isolate is ready", async () => {
+    let made = 0, ready!: () => void;
+    const sup = new Supervisor(() => {
+      made++;
+      return { ready: made === 1 ? new Promise<void>(r => { ready = r; }) : Promise.resolve(), run: () => Promise.resolve(OK), terminate() {} };
+    });
+    await new Promise(r => setTimeout(r, 10));
+    expect(made).toBe(1);
+    ready();
+    await sup.ready;
+    await new Promise(r => setTimeout(r, 0));
+    expect(made).toBe(2);
+  });
+
   it("refuses overlapping runs", async () => {
     const { sup } = make(["interruptible"]);
     const a = sup.run(request(""), 0.05);

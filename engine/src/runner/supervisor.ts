@@ -26,8 +26,11 @@ export interface SupervisorOptions {
 
 export class Supervisor {
   private current: Isolate;
-  private spare: Isolate;
+  /** A warm replacement, created once the current isolate is ready so the two don't compete for startup CPU. */
+  private spare: Isolate | null = null;
   private busy = false;
+  private disposed = false;
+  private abort: ((why: "timeout" | "stopped") => void) | null = null;
   private readonly graceMs: number;
   private readonly factory: () => Isolate;
 
@@ -35,7 +38,13 @@ export class Supervisor {
     this.factory = factory;
     this.graceMs = opts.graceMs ?? 750;
     this.current = factory();
-    this.spare = factory();
+    this.prepareSpare();
+  }
+
+  private prepareSpare(): void {
+    const iso = this.current;
+    const make = () => { if (this.current === iso && !this.spare && !this.disposed) this.spare = this.factory(); };
+    iso.ready.then(make, make);
   }
 
   /** Resolves when the isolate that will take the next run is ready. */
@@ -49,8 +58,9 @@ export class Supervisor {
 
   private replaceCurrent(): void {
     try { this.current.terminate(); } catch { /* already gone */ }
-    this.current = this.spare;
-    this.spare = this.factory();
+    this.current = this.spare ?? this.factory();
+    this.spare = null;
+    this.prepareSpare();
   }
 
   async run(req: RunRequest, seconds: number): Promise<RunResult> {
@@ -60,29 +70,37 @@ export class Supervisor {
     try {
       await iso.ready;
       return await new Promise<RunResult>(resolve => {
-        let settled = false, timedOut = false;
+        let settled = false;
+        let reason: "timeout" | "stopped" | null = null;
         let graceTimer: ReturnType<typeof setTimeout> | undefined;
+        const ended = (): RunResult => (reason === "stopped" ? { kind: "stopped" } : { kind: "timeout", seconds });
         const finish = (r: RunResult) => {
           if (settled) return;
           settled = true;
+          this.abort = null;
           clearTimeout(timer);
           clearTimeout(graceTimer);
           resolve(r);
         };
-        const timer = setTimeout(() => {
-          timedOut = true;
+        // Ask Python to stop; if it hasn't within the grace period, replace the isolate.
+        const abort = (why: "timeout" | "stopped") => {
+          if (settled || reason) return;
+          reason = why;
+          clearTimeout(timer);
           iso.interrupt?.();
           graceTimer = setTimeout(() => {
             this.replaceCurrent();
-            finish({ kind: "timeout", seconds });
+            finish(ended());
           }, iso.interrupt ? this.graceMs : 0);
-        }, seconds * 1000);
+        };
+        this.abort = abort;
+        const timer = setTimeout(() => abort("timeout"), seconds * 1000);
         iso.run(req).then(
-          res => finish(timedOut ? { kind: "timeout", seconds } : { kind: "done", ...res }),
+          res => finish(reason ? ended() : { kind: "done", ...res }),
           err => {
             if (settled) return;
             this.replaceCurrent();
-            finish({ kind: "crashed", message: String(err instanceof Error ? err.message : err) });
+            finish(reason ? ended() : { kind: "crashed", message: String(err instanceof Error ? err.message : err) });
           }
         );
       });
@@ -91,14 +109,14 @@ export class Supervisor {
     }
   }
 
-  /** Stops a run in progress, as if it had timed out. */
+  /** Stops the run in progress: interrupts Python, then replaces the isolate if it doesn't stop. */
   stop(): void {
-    if (!this.busy) return;
-    this.current.interrupt?.();
+    this.abort?.("stopped");
   }
 
   dispose(): void {
+    this.disposed = true;
     this.current.terminate();
-    this.spare.terminate();
+    this.spare?.terminate();
   }
 }

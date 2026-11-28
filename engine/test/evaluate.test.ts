@@ -52,5 +52,6 @@ describe("evaluate", () => {
   it("reports timeouts and crashes", () => {
     expect(evaluate(P, P.tests, { kind: "timeout", seconds: 5 }, { submit: true }).status).toBe("aborted");
     expect(evaluate(P, P.tests, { kind: "crashed", message: "x" }, { submit: true }).title).toBe("Python stopped unexpectedly");
+    expect(evaluate(P, P.tests, { kind: "stopped" }, { submit: false })).toMatchObject({ status: "aborted", title: "Stopped" });
   });
 });

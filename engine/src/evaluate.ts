@@ -57,6 +57,8 @@ export function evaluate(puzzle: Puzzle, tests: GridTest[], result: RunResult, o
   const empty = { outcomes: [], passed: 0, total: tests.length };
   if (result.kind === "timeout")
     return { ...empty, status: "aborted", title: "Ran out of time", text: `Your code was stopped after ${result.seconds} seconds. A single operation may be doing far too much work.` };
+  if (result.kind === "stopped")
+    return { ...empty, status: "aborted", title: "Stopped", text: "You stopped the run." };
   if (result.kind === "crashed")
     return { ...empty, status: "aborted", title: "Python stopped unexpectedly", text: "The interpreter stopped while running your code, possibly from running out of memory. Python has been restarted; try again." };
   if (result.setupError) {

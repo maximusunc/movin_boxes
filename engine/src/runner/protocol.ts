@@ -68,4 +68,5 @@ export type HarnessResult = { setupError: PlayerError; tests?: undefined } | { t
 export type RunResult =
   | ({ kind: "done" } & HarnessResult)
   | { kind: "timeout"; seconds: number }
+  | { kind: "stopped" }
   | { kind: "crashed"; message: string };
