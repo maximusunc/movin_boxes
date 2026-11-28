@@ -1,0 +1,48 @@
+{
+  "id": "tree-03",
+  "order": 0,
+  "title": "Common manager",
+  "kind": "answer",
+  "pattern": "lowest common ancestor (DFS)",
+  "reveal": "You just used a depth-first search for the lowest common ancestor: each team reports up whether it holds a or b, and the first person who hears yes from two places (or is a or b) is the answer. Interviewers ask this as \"lowest common ancestor of a binary tree\".",
+  "keywords": [
+    "lowest common ancestor",
+    "lca",
+    "common ancestor",
+    "ancestor",
+    "dfs",
+    "depth-first",
+    "recursion",
+    "recursive",
+    "post-order",
+    "path",
+    "parent"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "tree"
+  },
+  "brief": "The warehouse org chart is a binary tree: each person has up to two direct reports. Each node has `node.val` (an employee id), `node.left` and `node.right` (the reports, or `None`). Ids are all different, but they're in no particular order.\n\nWrite `solve(root, a, b)` and return the id of the lowest person who manages both `a` and `b`: the one furthest from the top. Everyone counts as their own manager, so if `a` manages `b` (directly or further up), the answer is `a`.\n\n`a` and `b` are different, and both are always in the chart.\n\nEvery `node.val`, `node.left` and `node.right` you read counts toward your score: visit each person once.",
+  "entry": "solve",
+  "params": [
+    "root",
+    "a",
+    "b"
+  ],
+  "starter": "def solve(root, a, b):\n    def find(node):\n        # Return a or b if one of them is in this team,\n        # or the common manager once you've found both.\n        if node is None:\n            return None\n\n        # Is node itself a or b? What do the left and right teams report?\n\n        return None\n\n    return find(root)\n",
+  "thresholds": {"reads": {"gold": 270, "silver": 1000}, "lines": {"gold": 850, "silver": 2000}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Small team", "visible": true, "data": {"args": [{"tree": [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]}, {"value": 5}, {"value": 1}], "expect": 3}},
+    {"name": "Manager and report", "data": {"args": [{"tree": [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]}, {"value": 5}, {"value": 4}], "expect": 5}},
+    {"name": "Report named first", "data": {"args": [{"tree": [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]}, {"value": 7}, {"value": 2}], "expect": 2}},
+    {"name": "Top of the chart", "data": {"args": [{"tree": [1, 2]}, {"value": 2}, {"value": 1}], "expect": 1}},
+    {"name": "Deep in one team", "data": {"args": [{"tree": [1, 2, 3, 4, 5, null, null, 6, 7, null, 8]}, {"value": 6}, {"value": 8}], "expect": 2}},
+    {"name": "A long chain", "data": {"args": [{"tree": [1, null, 2, null, 3, null, 4, null, 5]}, {"value": 5}, {"value": 3}], "expect": 3}},
+    {"name": "Thirty people", "data": {"args": [{"tree": [100, 115, 103, 122, 106, 124, 104, 125, null, null, 111, 112, 110, 126, 127, null, null, null, null, 101, 121, null, null, 120, 129, 119, 107, 128, 117, null, null, null, 105, 114, null, null, 102, null, 108, 116, null, 118, 123, 109, null, null, null, null, null, null, 113]}, {"value": 121}, {"value": 113}], "expect": 103}},
+    {"name": "Sixty people, deep", "data": {"args": [{"tree": [159, 136, null, 111, null, null, 104, 152, 115, null, null, null, 129, 119, null, null, 142, 122, 110, null, 132, null, null, 157, null, 149, null, 100, null, 116, null, null, 140, 146, 107, null, 101, null, null, null, 130, null, 139, 143, 133, null, null, null, 121, 151, null, 105, 113, null, null, null, 120, 114, 117, null, null, null, 118, 145, null, 155, 112, null, 109, null, null, null, 134, 147, null, 127, 153, 124, null, null, null, 126, null, null, 137, 141, null, 108, null, 103, 102, null, null, 128, null, null, 150, 131, null, null, 125, 135, 123, null, null, 158, null, 106, null, 148, 144, null, null, 156, 138, null, null, null, 154]}, {"value": 110}, {"value": 109}], "expect": 142}}
+  ]
+}

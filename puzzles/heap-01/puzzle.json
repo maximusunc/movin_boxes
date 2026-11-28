@@ -1,0 +1,45 @@
+{
+  "id": "heap-01",
+  "order": 0,
+  "title": "Docks needed",
+  "kind": "answer",
+  "pattern": "min-heap of end times",
+  "reveal": "You just used a min-heap of end times. Taking trucks in order of arrival, the dock that frees up soonest is always at the top of the heap, so a truck either takes it over or needs a new dock, and the heap's size is the answer. Interviewers ask this as \"meeting rooms II\".",
+  "keywords": [
+    "heap",
+    "min-heap",
+    "priority queue",
+    "heapq",
+    "sort",
+    "sorted",
+    "end times",
+    "earliest end",
+    "sweep",
+    "free dock"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "intervals"
+  },
+  "brief": "Trucks come in to unload. Each truck is `[arrive, leave]` (hours): it needs a dock from `arrive` up to, but not including, `leave`. A truck that leaves at 5 frees its dock for one that arrives at 5.\n\nWrite `solve(trucks)` and return the fewest docks you need so no truck has to wait. No trucks need 0 docks.\n\n`trucks` isn't sorted. Every `trucks[i]` you read counts toward your score.",
+  "entry": "solve",
+  "params": [
+    "trucks"
+  ],
+  "starter": "import heapq\n\n\ndef solve(trucks):\n    busy_until = []  # a min-heap: when each dock in use frees up\n\n    # Take the trucks in order of arrival.\n    # If the dock that frees up soonest is free by the time a truck arrives,\n    # the truck can take it; otherwise open another dock.\n\n    return len(busy_until)\n",
+  "thresholds": {"reads": {"gold": 110, "silver": 400}, "lines": {"gold": 360, "silver": 2000}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Morning shift", "visible": true, "data": {"args": [{"list": [[0, 30], [5, 10], [15, 20]]}], "expect": 2}},
+    {"name": "Back to back", "data": {"args": [{"list": [[5, 9], [1, 5], [9, 12]]}], "expect": 1}},
+    {"name": "All at once", "data": {"args": [{"list": [[2, 8], [2, 8], [2, 8]]}], "expect": 3}},
+    {"name": "One truck", "data": {"args": [{"list": [[4, 6]]}], "expect": 1}},
+    {"name": "No trucks", "data": {"args": [{"list": []}], "expect": 0}},
+    {"name": "Out of order", "data": {"args": [{"list": [[10, 20], [1, 4], [3, 12], [11, 15], [2, 3], [4, 10]]}], "expect": 3}},
+    {"name": "Thirty trucks", "data": {"args": [{"list": [[7, 13], [32, 41], [41, 43], [56, 60], [57, 67], [39, 48], [26, 36], [35, 47], [49, 57], [48, 58], [28, 32], [0, 10], [5, 7], [18, 20], [28, 29], [52, 63], [31, 42], [20, 24], [25, 30], [22, 28], [51, 58], [47, 56], [40, 42], [46, 52], [5, 14], [34, 39], [18, 26], [9, 20], [45, 57], [36, 41]]}], "expect": 6}},
+    {"name": "Sixty trucks", "data": {"args": [{"list": [[3, 15], [47, 53], [59, 66], [11, 18], [74, 83], [63, 65], [54, 63], [96, 106], [62, 69], [67, 72], [53, 63], [61, 70], [66, 67], [73, 77], [98, 101], [6, 18], [66, 77], [13, 25], [79, 86], [60, 63], [61, 65], [15, 26], [89, 97], [86, 94], [91, 100], [32, 41], [51, 62], [39, 48], [82, 91], [89, 97], [51, 58], [25, 30], [34, 35], [4, 7], [83, 93], [58, 67], [62, 68], [25, 30], [88, 96], [59, 68], [98, 106], [55, 64], [84, 85], [37, 43], [58, 60], [56, 68], [91, 100], [33, 41], [23, 30], [93, 101], [8, 19], [34, 42], [47, 49], [24, 36], [52, 55], [57, 58], [11, 12], [57, 67], [69, 71], [78, 82]]}], "expect": 13}}
+  ]
+}

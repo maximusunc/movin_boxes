@@ -1,0 +1,48 @@
+{
+  "id": "flood-02",
+  "order": 0,
+  "title": "Biggest stack",
+  "kind": "answer",
+  "pattern": "flood fill (DFS/BFS on a grid)",
+  "reveal": "You just used a flood fill to measure a region: start at an unvisited pallet, mark everything it touches, and count the pallets as you mark them. Each pallet is counted once, in exactly one stack. Interviewers ask this as \"max area of island\".",
+  "keywords": [
+    "flood",
+    "fill",
+    "dfs",
+    "bfs",
+    "visited",
+    "connected",
+    "island",
+    "area",
+    "size",
+    "neighbors",
+    "stack",
+    "queue"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "floor"
+  },
+  "brief": "Pallets that touch side by side (up, down, left or right) form one stack. Pallets that only touch at a corner are in separate stacks.\n\n`grid[r][c]` is `1` for a pallet and `0` for empty floor.\n\nWrite `solve(grid)` and return the number of pallets in the biggest stack. If the floor is empty, return `0`.\n\nEvery `grid[r][c]` you read counts toward your score: a good answer reads each cell once.",
+  "entry": "solve",
+  "params": [
+    "grid"
+  ],
+  "starter": "def solve(grid):\n    rows, cols = len(grid), len(grid[0])\n    seen = set()\n    biggest = 0\n\n    # For each pallet you haven't seen yet: that's a new stack.\n    # Mark it and every pallet connected to it (up, down, left, right),\n    # counting pallets as you go. Keep the biggest count.\n\n    return biggest\n",
+  "thresholds": {"reads": {"gold": 500, "silver": 1500}, "lines": {"gold": 5000, "silver": 12000}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Morning floor", "visible": true, "data": {"args": [{"grid": ["##..#", "#...#", "..##.", "...##"]}], "expect": 4}},
+    {"name": "Empty floor", "data": {"args": [{"grid": ["....", "...."]}], "expect": 0}},
+    {"name": "Single pallet", "data": {"args": [{"grid": ["#"]}], "expect": 1}},
+    {"name": "Wall to wall", "data": {"args": [{"grid": ["####", "####", "####"]}], "expect": 12}},
+    {"name": "Corners only", "data": {"args": [{"grid": ["#.#", ".#.", "#.#"]}], "expect": 1}},
+    {"name": "Snake", "data": {"args": [{"grid": ["#####", "....#", "#####", "#....", "#####"]}], "expect": 17}},
+    {"name": "Many small, one long", "data": {"args": [{"grid": ["#.#.#.#", ".......", "#######", ".......", "#.#.#.#"]}], "expect": 7}},
+    {"name": "Busy warehouse", "data": {"args": [{"grid": [".#####..#..#####", "#..##.#########.", ".#...#.........#", "#.#.##..##..###.", "...#..###.....##", "..###...#..#.##.", "##.....#.#...###", "##..##.#...#.###", "...###.#..##..#.", ".###..##.#...#..", ".##....#####.#..", ".##...###..###.#"]}], "expect": 19}},
+    {"name": "Long thin rows", "data": {"args": [{"grid": [".#.####.##.#######.#.#.#.#...#", "#..#.#...#..#..##.#.#...#.#.##", "#..##.#.#..##.###.##....##.#..", "##.#..#........#.....###...#.#", ".#.#...#.#...#...#.#.#..#.#.##", "##..##.#.##.#.######.##..##.##"]}], "expect": 16}}
+  ]
+}

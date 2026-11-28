@@ -1,0 +1,46 @@
+{
+  "id": "heap-02",
+  "order": 0,
+  "title": "Heaviest parcels",
+  "kind": "answer",
+  "pattern": "heap (top-k)",
+  "reveal": "You just kept a min-heap of size k. Its top is the lightest of the k heaviest parcels so far, so each new parcel only has to beat that one to get in, and you never sort the whole list. Interviewers ask this as \"top k elements\" and \"kth largest element\".",
+  "keywords": [
+    "heap",
+    "min-heap",
+    "priority queue",
+    "heapq",
+    "top k",
+    "size k",
+    "smallest of the k",
+    "replace",
+    "heapreplace",
+    "pushpop"
+  ],
+  "answer": {
+    "compare": "unordered",
+    "view": "array"
+  },
+  "brief": "The outbound truck has room for exactly `k` parcels, and it takes the heaviest ones.\n\n`weights` lists the parcel weights (whole numbers, not sorted, and two parcels can weigh the same). `k` is between 0 and the number of parcels.\n\nWrite `solve(weights, k)` and return the weights of the `k` heaviest parcels, in any order. If two parcels weigh the same, list that weight twice. If `k` is 0, return `[]`.\n\nEvery `weights[i]` you read counts toward your score.",
+  "entry": "solve",
+  "params": [
+    "weights",
+    "k"
+  ],
+  "starter": "import heapq\n\n\ndef solve(weights, k):\n    heaviest = []  # a min-heap of the k heaviest weights seen so far\n\n    # Go through the parcels once.\n    # While the heap has room, add the parcel.\n    # Once it's full, a parcel only gets in if it beats the lightest one there.\n\n    return heaviest\n",
+  "thresholds": {"reads": {"gold": 130, "silver": 600}, "lines": {"gold": 460, "silver": 1000}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Small load", "visible": true, "data": {"args": [{"list": [3, 9, 1, 7, 5]}, {"value": 2}], "expect": [7, 9]}},
+    {"name": "Take nothing", "data": {"args": [{"list": [4, 8, 2]}, {"value": 0}], "expect": []}},
+    {"name": "Take everything", "data": {"args": [{"list": [6, 2, 9, 2]}, {"value": 4}], "expect": [2, 2, 9, 6]}},
+    {"name": "Same weight twice", "data": {"args": [{"list": [5, 8, 8, 3, 8, 1]}, {"value": 2}], "expect": [8, 8]}},
+    {"name": "One parcel", "data": {"args": [{"list": [12]}, {"value": 1}], "expect": [12]}},
+    {"name": "Heaviest at the end", "data": {"args": [{"list": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}, {"value": 3}], "expect": [8, 10, 9]}},
+    {"name": "Forty parcels", "data": {"args": [{"list": [32, 16, 80, 6, 97, 70, 35, 86, 97, 82, 46, 20, 1, 41, 86, 75, 74, 99, 63, 89, 93, 18, 70, 29, 61, 76, 17, 77, 89, 65, 38, 11, 54, 86, 21, 18, 76, 40, 65, 53]}, {"value": 6}], "expect": [89, 93, 89, 97, 97, 99]}},
+    {"name": "Sixty parcels", "data": {"args": [{"list": [50, 104, 20, 67, 104, 26, 49, 2, 14, 50, 114, 10, 7, 107, 45, 83, 46, 120, 99, 4, 4, 66, 61, 42, 88, 39, 58, 42, 117, 16, 64, 60, 74, 80, 104, 22, 20, 76, 67, 27, 56, 80, 44, 59, 77, 30, 87, 91, 9, 71, 52, 5, 26, 83, 118, 23, 6, 83, 70, 120]}, {"value": 10}], "expect": [99, 104, 104, 104, 107, 120, 120, 117, 114, 118]}}
+  ]
+}

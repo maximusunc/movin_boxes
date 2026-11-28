@@ -1,0 +1,47 @@
+{
+  "id": "dp-03",
+  "order": 0,
+  "title": "Rising stack",
+  "kind": "answer",
+  "pattern": "dynamic programming (longest increasing subsequence)",
+  "reveal": "You just found the longest increasing subsequence. The longest rising stack ending at a box is one more than the longest ending at any shorter box before it; keeping only the shortest top for each stack length, and finding the spot by binary search, makes it O(n log n). Interviewers ask this as \"longest increasing subsequence\".",
+  "keywords": [
+    "dynamic programming",
+    "dp",
+    "longest increasing subsequence",
+    "lis",
+    "subsequence",
+    "table",
+    "binary search",
+    "bisect",
+    "patience sorting",
+    "tails",
+    "memo"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "array"
+  },
+  "brief": "Boxes arrive one at a time. `heights` lists their heights in the order they arrive.\n\nYou're building a stack. You can keep or skip each box as it arrives, but you can't go back for one you skipped, and each box you keep must be strictly taller than the one you kept before it.\n\nWrite `solve(heights)` and return how many boxes the tallest such stack holds. With no boxes, return 0.\n\nTrying every way to keep or skip works for a few boxes but takes far too long for thirty. Every `heights[i]` you read counts toward your score: read each height once.",
+  "entry": "solve",
+  "params": [
+    "heights"
+  ],
+  "starter": "def solve(heights):\n    n = len(heights)\n\n    # best[i] = the most boxes in a stack that ends with box i.\n    # A stack ending at box i is box i on its own, or box i on top of\n    # a stack ending at an earlier, shorter box.\n    # Read each height once: copy them into your own list first.\n\n    return 0\n",
+  "thresholds": {"reads": {"gold": 110, "silver": 3000}, "lines": {"gold": 500, "silver": 4000}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Morning delivery", "visible": true, "data": {"args": [{"list": [10, 9, 2, 5, 3, 7, 101, 18]}], "expect": 4}},
+    {"name": "No boxes", "data": {"args": [{"list": []}], "expect": 0}},
+    {"name": "One box", "data": {"args": [{"list": [4]}], "expect": 1}},
+    {"name": "All the same height", "data": {"args": [{"list": [5, 5, 5, 5]}], "expect": 1}},
+    {"name": "Getting shorter", "data": {"args": [{"list": [9, 7, 6, 4, 2]}], "expect": 1}},
+    {"name": "Already rising", "data": {"args": [{"list": [1, 3, 4, 8, 12, 15]}], "expect": 6}},
+    {"name": "Skip to rise", "data": {"args": [{"list": [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9]}], "expect": 6}},
+    {"name": "Twenty-five boxes", "data": {"args": [{"list": [11, 27, 45, 27, 41, 19, 31, 54, 14, 51, 31, 52, 33, 12, 33, 34, 16, 51, 1, 1, 24, 38, 28, 5, 10]}], "expect": 6}},
+    {"name": "Thirty-six boxes", "data": {"args": [{"list": [18, 32, 4, 79, 58, 24, 16, 45, 11, 30, 35, 7, 41, 77, 23, 71, 56, 7, 74, 3, 76, 34, 40, 54, 25, 24, 15, 75, 68, 73, 8, 42, 79, 43, 34, 24]}], "expect": 9}}
+  ]
+}

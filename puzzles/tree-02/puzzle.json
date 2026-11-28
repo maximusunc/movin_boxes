@@ -1,0 +1,51 @@
+{
+  "id": "tree-02",
+  "order": 0,
+  "title": "Valid shelf labels",
+  "kind": "answer",
+  "pattern": "binary search tree bounds (DFS with min/max)",
+  "reveal": "You just checked a binary search tree with bounds: every shelf inherits a lowest and highest allowed label from the shelves above it, so a label is checked against its whole path, not just its parent. Interviewers ask this as \"validate binary search tree\".",
+  "keywords": [
+    "bounds",
+    "min",
+    "max",
+    "lower",
+    "upper",
+    "range",
+    "low",
+    "high",
+    "recursion",
+    "recursive",
+    "dfs",
+    "depth-first",
+    "in-order",
+    "inorder",
+    "increasing"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "tree"
+  },
+  "brief": "The shelves in aisle 4 are laid out as a binary tree so pickers can find a label by going left for smaller and right for bigger.\n\n`root` is the top shelf. Each node has `node.val` (the shelf label, a whole number), `node.left` and `node.right` (the shelves below it, or `None`).\n\nWrite `solve(root)` and return `True` if the labels form a valid binary search tree: every label anywhere in a shelf's left branch is smaller than its label, and every label anywhere in its right branch is bigger. Two shelves with the same label make it invalid. An empty aisle (`root` is `None`) is valid.\n\nEvery `node.val`, `node.left` and `node.right` you read counts toward your score.",
+  "entry": "solve",
+  "params": [
+    "root"
+  ],
+  "starter": "def solve(root):\n    def check(node, low, high):\n        if node is None:\n            return True\n\n        # Every label under this shelf must be strictly between low and high.\n        # Going left, this shelf's label becomes the new high;\n        # going right, it becomes the new low.\n\n        return True\n\n    return check(root, None, None)\n",
+  "thresholds": {"reads": {"gold": 230, "silver": 600}, "lines": {"gold": 490, "silver": 1200}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Aisle A", "visible": true, "data": {"args": [{"tree": [8, 3, 10, 1, 6, null, 14, null, null, 4, 7, 13]}], "expect": true}},
+    {"name": "Empty aisle", "data": {"args": [{"tree": []}], "expect": true}},
+    {"name": "One shelf", "data": {"args": [{"tree": [5]}], "expect": true}},
+    {"name": "Same label twice", "data": {"args": [{"tree": [2, 2, 3]}], "expect": false}},
+    {"name": "Wrong side of the top shelf", "data": {"args": [{"tree": [5, 1, 6, null, null, 3, 7]}], "expect": false}},
+    {"name": "Too big for the left branch", "data": {"args": [{"tree": [10, 5, 15, null, 12]}], "expect": false}},
+    {"name": "A long run", "data": {"args": [{"tree": [1, null, 2, null, 3, null, 4, null, 5]}], "expect": true}},
+    {"name": "Forty shelves", "data": {"args": [{"tree": [106, 102, 157, null, null, 124, 196, 116, 127, 182, 197, 110, 117, null, 149, 161, 191, null, null, 107, null, null, 120, 134, 154, 159, 167, 186, 194, null, null, null, 123, 133, 139, 153, null, null, null, 166, 168, 183, 189, null, null, 122, null, 128, null, 136, 144, null, null, 163, null, null, 178, null, null, null, null, null, null, null, null, null, null, 141, null, null, null, 170, null, null, null, null, 172, 171]}], "expect": true}},
+    {"name": "Sixty shelves, one misplaced", "data": {"args": [{"tree": [234, 170, 265, 124, 216, 239, 271, 101, 154, 184, 229, 237, 243, 270, 284, null, 123, 146, 159, 171, 204, null, null, null, null, 242, 246, null, null, 275, 296, 106, null, 140, 147, 155, 168, null, 175, 190, 211, null, null, 245, 258, 272, null, null, 297, 103, 115, 128, 143, null, null, null, null, 167, null, 174, 180, null, 191, 205, null, 244, null, 250, 259, null, 273, null, 298, null, null, null, 116, 125, 133, 141, null, 166, null, null, null, null, null, null, null, null, 206, null, null, null, 253, null, null, null, null, null, null, null, null, null, 235, null, null, null, null, 165, null, null, null, 251]}], "expect": false}}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "window-01",
+  "order": 0,
+  "title": "Busiest stretch",
+  "kind": "answer",
+  "pattern": "sliding window",
+  "reveal": "You just used a sliding window: moving the stretch one hour later adds the new hour and drops the oldest one, so each total comes from the last in two steps instead of k. Interviewers ask this as \"maximum sum subarray of size k\" and \"maximum average subarray\".",
+  "keywords": [
+    "sliding window",
+    "window",
+    "slide",
+    "running total",
+    "running sum",
+    "subtract",
+    "drop",
+    "oldest",
+    "prefix sum"
+  ],
+  "answer": {
+    "compare": "exact",
+    "view": "array"
+  },
+  "brief": "`orders[i]` is how many orders came in during hour `i` of the shift (never negative).\n\nWrite `solve(orders, k)` and return the largest total for any `k` hours in a row. `k` is at least 1 and at most the length of the shift.\n\nEvery `orders[i]` you read counts toward your score: a good answer reads each hour once.",
+  "entry": "solve",
+  "params": [
+    "orders",
+    "k"
+  ],
+  "starter": "def solve(orders, k):\n    best = 0\n\n    # Add up the first k hours.\n    # Then slide the stretch one hour later at a time:\n    # add the new hour, drop the oldest, keep the best total.\n\n    return best\n",
+  "thresholds": {"reads": {"gold": 250, "silver": 600}, "lines": {"gold": 700, "silver": 2000}},
+  "limits": {
+    "lines": 200000,
+    "seconds": 5
+  },
+  "tests": [
+    {"name": "Tuesday shift", "visible": true, "data": {"args": [{"list": [4, 2, 7, 1, 8, 3, 2]}, {"value": 3}], "expect": 16}},
+    {"name": "One hour", "data": {"args": [{"list": [5, 9, 3, 6]}, {"value": 1}], "expect": 9}},
+    {"name": "Whole shift", "data": {"args": [{"list": [5, 9, 3, 6]}, {"value": 4}], "expect": 23}},
+    {"name": "Steady flow", "data": {"args": [{"list": [6, 6, 6, 6, 6, 6]}, {"value": 2}], "expect": 12}},
+    {"name": "Quiet night", "data": {"args": [{"list": [0, 0, 0, 0, 0]}, {"value": 3}], "expect": 0}},
+    {"name": "Rush at the end", "data": {"args": [{"list": [1, 2, 1, 0, 3, 9, 12]}, {"value": 2}], "expect": 21}},
+    {"name": "Rush at the start", "data": {"args": [{"list": [11, 10, 2, 1, 3, 0, 4]}, {"value": 3}], "expect": 23}},
+    {"name": "Two-day shift", "data": {"args": [{"list": [6, 1, 37, 17, 28, 20, 27, 19, 0, 16, 26, 24, 11, 24, 36, 14, 26, 11, 26, 31, 1, 13, 6, 7, 36, 19, 12, 30, 4, 6, 38, 38, 39, 28, 1, 13, 6, 11, 13, 14, 9, 32, 2, 21, 11, 32, 23, 36]}, {"value": 5}], "expect": 149}},
+    {"name": "Peak week", "data": {"args": [{"list": [71, 61, 87, 81, 53, 103, 26, 109, 52, 67, 17, 18, 32, 86, 59, 108, 12, 89, 80, 117, 18, 58, 25, 81, 60, 72, 79, 92, 62, 91, 19, 97, 107, 1, 16, 54, 40, 22, 21, 17, 92, 12, 87, 83, 99, 5, 41, 72, 25, 37, 11, 42, 44, 21, 48, 1, 0, 118, 31, 30, 57, 50, 65, 117, 88, 113, 95, 70, 67, 56, 53, 118, 43, 116, 8, 105, 111, 4, 12, 72, 63, 34, 60, 104, 117, 21, 113, 13, 104, 20, 95, 84, 113, 103, 15, 116, 67, 37, 61, 18, 108, 38, 109, 103, 4, 4, 40, 22, 118, 74, 11, 114, 66, 99, 54, 7, 50, 24, 118, 57, 31, 113, 19, 27, 116, 43, 50, 14, 73, 113, 81, 109, 27, 107, 107, 86, 3, 55, 99, 106, 112, 89, 27, 57, 78, 104, 57, 115, 118, 59]}, {"value": 12}], "expect": 1021}}
+  ]
+}
